@@ -329,7 +329,7 @@ for(const b of B){const m=L.circleMarker([b[3],b[4]],{radius:b[2]==='e'?5:b[2]==
  .on('click',e=>{L.DomEvent.stopPropagation(e);popB(b)}).addTo(BL[b[2]]);bm.push([b,m])}
 function filtB(){for(const[b,m] of bm){const g=BL[b[2]];if(!STV[b[9]]){g.removeLayer(m);continue}if(!g.hasLayer(m))g.addLayer(m);const ok=hav(O.ll,[b[3],b[4]])<=maxD;m.setStyle({opacity:ok?1:.2,fillOpacity:ok?1:.2})}}
 L.control.layers(esri?{'Satélite detallado (Esri)':esri,'Satélite Sentinel-2 (ligero)':sat}:null,Object.assign({},{'Zonas hortícolas':zones,'Tierras de cultivo (satélite)':crop,'Condados y municipios (límites)':ctyL,'Estados de México (límites)':stL,'Distritos agrícolas USDA':usda,'Ciudades':cities,'Anillos de distancia':rings,'Empacadores y embarcadores':BL.e,'Semillas e insumos':BL.s,'Cooperativas y tiendas agrícolas':BL.d,'Compradores y procesadores':BL.c}),{collapsed:true,position:'topright'}).addTo(map);
-L.control.scale({imperial:true,metric:true}).addTo(map);
+
 const lz=()=>map.getContainer().classList.toggle('lowz',map.getZoom()<(innerWidth<600?6.5:5.5));map.on('zoomend',lz);lz();
 // popups
 const P=L.popup({maxWidth:280,className:'pp'});

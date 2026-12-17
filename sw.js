@@ -1,4 +1,4 @@
-const V='ag-b9aeed4c',CORE=['recent.js', 'countydata.js', 'index.html', 'districts.js', 'zones.js', 'manifest.json', 'counties.js', 'vegdata.js', 'companies.js', 'config.js', 'mx.js', 'lib/leaflet.js', 'lib/leaflet.css', 'lib/images/layers.png', 'lib/images/layers-2x.png', 'lib/images/marker-icon-2x.png', 'lib/images/marker-shadow.png', 'lib/images/marker-icon.png'];
+const V='ag-8eef68e4',CORE=['recent.js', 'countydata.js', 'index.html', 'districts.js', 'zones.js', 'manifest.json', 'counties.js', 'vegdata.js', 'companies.js', 'config.js', 'mx.js', 'lib/leaflet.js', 'lib/leaflet.css', 'lib/images/layers.png', 'lib/images/layers-2x.png', 'lib/images/marker-icon-2x.png', 'lib/images/marker-shadow.png', 'lib/images/marker-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(['./',...CORE])).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!=='ag-tiles').map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
