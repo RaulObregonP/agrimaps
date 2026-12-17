@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#f6f5f0">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Zonas Agrícolas">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Zonas Agrícolas">
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <title>Zonas Agrícolas</title>
 <link rel="stylesheet" href="lib/leaflet.css">
@@ -164,6 +164,7 @@ a{color:inherit}
 .wx{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.wxh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.frz{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:#1f6feb;color:#fff}.frz.r{background:#4fd1e0;color:#063}.frz.al{background:var(--red)}.wxd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.wxd div{padding:6px 2px;border-radius:8px;background:var(--bg)}.wxd small{display:block;font-size:11px;color:var(--mute)}.wxd b{display:block;font-size:14px}.wxd span{font-size:13px;color:#1f6feb}.wxd .f0{background:#dbe8ff}.wxd .f1{background:#e3fbfd}
 .steps{padding-left:20px;line-height:1.5}.steps li{margin:6px 0}pre.code{max-height:220px;overflow:auto;font-size:11px;background:#1c1c1a;color:#f6f5f0;padding:10px;border-radius:8px;white-space:pre}
 #body .btn{font-weight:600}#body .btn.big{font-weight:700}
+.wch{width:100%;height:auto;margin-top:8px}.wlg{display:flex;gap:12px;font-size:12px;color:var(--mute);margin:4px 0}.wlg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}.wxh select{margin-left:auto;font-size:15px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:#fff}.zone.ag>span:nth-child(2){cursor:pointer}.cp{width:100%;font-size:13px;margin-top:6px}
 #top{padding-top:max(14px,env(safe-area-inset-top))!important}#dbar{bottom:max(16px,env(safe-area-inset-bottom))}
 </style>
 </head>
@@ -390,12 +391,12 @@ const lz=()=>map.getContainer().classList.toggle('lowz',map.getZoom()<(innerWidt
 const P=L.popup({maxWidth:280,className:'pp'});
 function pop(ll,title,query){const z=list.find(z=>inG(z.polys,ll));
  P.setLatLng(ll).setContent(`<b>${esc(title||'Punto seleccionado')}</b><small>${ll6(ll)}${z?' · '+esc(z.n):''}</small><small>${big(hav(O.ll,ll))} en línea recta desde ${esc(O.n)}</small>
- <div class="pb"><a class="btn" href="${gdir(query||ll6(ll))}" target="_blank" rel="noopener">Cómo llegar</a><button class="btn g" data-copy="${esc((title?title+' — ':'')+ll6(ll)+' — '+gpin(ll))}">Copiar ubicación</button><button class="btn g" data-orig="${ll[0]},${ll[1]}" data-n="${esc(title||ll6(ll))}">Usar como origen</button></div>`).openOn(map)}
+ <div class="pb"><a class="btn" href="${gdir(query||ll6(ll))}" target="_blank" rel="noopener">Cómo llegar</a><button class="btn g" data-copy="${esc((title?title+' — ':'')+ll6(ll)+' — '+gpin(ll))}">Copiar ubicación</button><button class="btn g" data-orig="${ll[0]},${ll[1]}" data-n="${esc(title||ll6(ll))}">Usar como origen</button><button class="btn g" data-wxll="${ll[0]},${ll[1]}" data-n="${esc(title||(z?z.n:''))}">🌤 Clima aquí</button></div>`).openOn(map)}
 function coHTML(b){return`<b>${esc(b[0])}</b><small>${esc(b[1])} · ${esc(b[5])} · ${big(hav(O.ll,[b[3],b[4]]))}</small>${b[6]?`<small>Tel. ${esc(b[6])}${b[7]?' · '+esc(b[7]):''}</small>`:''}
  <div class="pb"><a class="btn" href="${gdir(b[0]+', '+b[5]+(b[9]==='TX'?', TX':', México'))}" target="_blank" rel="noopener">Cómo llegar</a><button class="btn g" data-copy="${esc(b[0]+' — '+b[5]+(b[9]==='TX'?', TX':', México')+(b[6]?' — Tel. '+b[6]:'')+(b[7]?' — '+b[7]:''))}">Copiar datos</button></div>`}
 function popB(b){P.setLatLng([b[3],b[4]]).setContent(coHTML(b)+(b[8]==='ov'?'<small>Ubicación del negocio según Overture Maps (nov 2026).</small>':'<small>Ubicación aproximada a la ciudad.</small>')).openOn(map)}
 map.on('click',e=>{const ll=[e.latlng.lat,e.latlng.lng];if(F.drawing){F.addPt(ll);return}if(picking){picking=false;setO({n:'Punto '+ll[0].toFixed(3)+', '+ll[1].toFixed(3),ll});return}pop(ll)});
-document.addEventListener('click',async e=>{const c=e.target.closest('[data-copy]');if(c){try{await navigator.clipboard.writeText(c.dataset.copy);c.textContent='¡Copiado!'}catch(x){c.textContent='Copia el texto:';const t=document.createElement('textarea');t.value=c.dataset.copy;t.readOnly=true;t.className='cp';c.after(t);t.select()}return}
+document.addEventListener('click',async e=>{const wq=e.target.closest('[data-wxll]');if(wq){showWx(wq.dataset.wxll.split(',').map(Number),wq.dataset.n);return}const c=e.target.closest('[data-copy]');if(c){try{await navigator.clipboard.writeText(c.dataset.copy);c.textContent='¡Copiado!'}catch(x){c.textContent='Copia el texto:';const t=document.createElement('textarea');t.value=c.dataset.copy;t.readOnly=true;t.className='cp';c.after(t);t.select()}return}
  const o=e.target.closest('[data-orig]');if(o){const[a,b]=o.dataset.orig.split(',').map(Number);setO({n:o.dataset.n,ll:[a,b]});map.closePopup()}});
 // meses
 function setTab(t){tab=t;if(t==='sat')crop.addTo(map);else crop.remove();restyle();render()}
@@ -523,14 +524,15 @@ function renderList(only){const el=document.getElementById('zl');if(only&&el){el
  <p class="note">Distancia por carretera y tiempo: estimados (línea recta × 1.2 a 100 km/h); "Cómo llegar" abre la ruta exacta en Google Maps. Empacadores y embarcadores: lista de contactos de embarcadores del USDA (abril 2026), guías de la industria y fuentes públicas; ubicación aproximada a la ciudad. Semillas: Texas A&amp;M AgriLife (ensayos de variedades 2025) y fuentes públicas. Distribuidores (Helena, Nutrien, Wilbur-Ellis, Simplot y otros), semilleras locales, feed &amp; seed, cooperativas y tiendas agrícolas: Overture Maps, base abierta de lugares (noviembre 2026), con ubicación real del negocio. Calendarios típicos de Texas; varían por año. Confirma datos antes de visitar.</p>`;
  bindF()}
 function render(){if(mode==='f'){F.render();return}
+ if(wxP){body.innerHTML=WXP.html(wxP);WXP.bind(wxP);return}
  if(selC){body.innerHTML=countyDetail(selC);addWx(CTY.find(x=>x.n===selC)?.c);document.getElementById('back').onclick=()=>{const k=C2Z[selC];selC=null;if(k)show(k,false);else render()};return}
  if(sel){body.innerHTML=zoneDetail(Z[sel]);addWx(Z[sel].h);document.getElementById('back').onclick=()=>{sel=null;restyle();render();map.flyToBounds(TX,{duration:.6})};return}
  renderList()}
-function addWx(ll){if(!ll)return;const k=body.querySelector('.kpis');const d=document.createElement('div');d.className='wx';d.dataset.ll=ll[0]+','+ll[1];if(k)k.after(d);else body.appendChild(d);setTimeout(()=>WX.fill(),0)}
+function addWx(ll){if(!ll)return;const k=body.querySelector('.kpis');const d=document.createElement('div');d.className='wx';d.dataset.ll=ll[0]+','+ll[1];if(k)k.after(d);else body.appendChild(d);const b=document.createElement('div');b.className='pb';b.innerHTML='<button class="btn g" data-wxll="'+ll[0]+','+ll[1]+'" data-n="'+esc(body.querySelector('h2')?.textContent||'')+'">🌤 Clima actual e historial</button>';d.after(b);setTimeout(()=>WX.fill(),0)}
 const top=()=>{body.scrollTop=0;sheetUp('half')};
 body.addEventListener('click',e=>{if(mode==='f')return;const b=e.target.closest('.zone');if(b)show(b.dataset.k);const a=e.target.closest('[data-cty]');if(a){e.preventDefault();showCounty(a.dataset.cty);map.flyToBounds(cpoly[a.dataset.cty].getBounds(),{maxZoom:9,duration:.6})}});
-function show(k,fly=true){if(mode!=='x')setMode('x',true);sel=k;selC=null;restyle();render();top();if(fly)map.flyToBounds(lay[k].getBounds(),{padding:[30,30],duration:.6,maxZoom:8})}
-function showCounty(n){if(mode!=='x')setMode('x',true);selC=n;restyle();render();top()}
+function show(k,fly=true){wxP=null;if(mode!=='x')setMode('x',true);sel=k;selC=null;restyle();render();top();if(fly)map.flyToBounds(lay[k].getBounds(),{padding:[30,30],duration:.6,maxZoom:8})}
+function showCounty(n){wxP=null;if(mode!=='x')setMode('x',true);selC=n;restyle();render();top()}
 let mode='x';try{mode=localStorage.getItem('agtx-mode')==='f'?'f':'x'}catch(e){}
 function setMode(m,quiet){mode=m;try{localStorage.setItem('agtx-mode',m)}catch(e){}document.getElementById('mX').setAttribute('aria-pressed',m==='x');document.getElementById('mF').setAttribute('aria-pressed',m==='f');document.getElementById('mF').textContent='Clientes y áreas'+(F.count()?' ('+F.count()+')':'');if(!quiet){render();body.scrollTop=0}}
 document.getElementById('mX').onclick=()=>setMode('x');document.getElementById('mF').onclick=()=>setMode('f');
@@ -706,7 +708,7 @@ function areaHTML(a){const ns=notesOf(a.id),c=cen(a.g),ll=c[0].toFixed(6)+','+c[
  <div class="log">${ns.length?ns.map(n=>{const z=(a.z||[]).find(z=>z.id===n.z);return`<div class="le"><div class="lh"><span class="lt">${esc(n.k)}</span>${z?`<span class="stg">${esc(z.c||'Zona')}</span>`:''}<time>${fdtt(n.t)}</time></div><p>${esc(n.x).replace(/\n/g,'<br>')}</p>${n.m?`<small><b>Monto: ${money(n.m)}</b></small>`:''}${(n.p||[]).length?`<div class="phs">${n.p.map(id=>`<img data-ph="${id}" data-n="${n.id}" alt="Foto">`).join('')}</div>`:''}${n.f?`<small>Seguimiento: ${fdt(n.f+'T12:00')}</small>`:''}<button class="lnk" data-ndel="${n.id}">${confirmDel==='n'+n.id?'Toca otra vez para borrar':'Borrar'}</button></div>`}).join(''):'<p class="pm">Sin notas todavía.</p>'}</div>
  <p class="pm" id="fsync" style="margin-top:20px">${syncTxt()}</p>
  <div class="pb" style="margin-top:24px"><button class="btn g dang" id="fdel">${confirmDel==='a'+a.id?'Toca otra vez para borrar el registro y su bitácora':'Borrar registro'}</button></div>`}
-function renderF(){const a=selA&&S.a[selA];if(a||FV!=='route')RT.clearLayers();body.innerHTML=a?areaHTML(a):tabsHTML()+(FV==='tasks'?tasksHTML():FV==='route'?routeHTML():FV==='dash'?dashHTML():FV==='sync'?syncHTML():listHTML());bindP();bindCalc();bindLabor();bindSync();fillPhotos();WX.fill()}
+function renderF(){const a=selA&&S.a[selA];if(a||FV!=='route')RT.clearLayers();body.innerHTML=a?areaHTML(a):tabsHTML()+(FV==='agenda'?agendaHTML():FV==='tasks'?tasksHTML():FV==='route'?routeHTML():FV==='dash'?dashHTML():FV==='sync'?syncHTML():listHTML());bindP();bindCalc();bindLabor();bindSync();bindAgenda();fillPhotos();WX.fill()}
 function bindP(){const $=id=>document.getElementById(id);
  $('newA')&&($('newA').onclick=()=>startDraw('a'));
  $('fimp')&&($('fimp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());let k=0;for(const[id,a]of Object.entries(j.a||{}))if(a&&Array.isArray(a.g)&&!S.a[id]){S.a[id]=a;S.pa[id]=1;k++}for(const[id,n]of Object.entries(j.n||{}))if(n&&!S.n[id]){S.n[id]=n;S.pn[id]=1;S.dirty['n:'+id]=Date.now()}for(const[id,x]of Object.entries(j.t||{}))if(x&&!S.t[id]){S.t[id]=x;S.dirty['t:'+id]=Date.now()}for(const id of Object.keys(j.a||{}))if(S.a[id])S.dirty['a:'+id]=Date.now();shSched();save();flush();drawLayers();setMode('f');const el=document.getElementById('fsync');if(el)el.textContent=k+' registro(s) restaurados.'}catch(x){const el=document.getElementById('fsync');if(el)el.textContent='Ese archivo no es un respaldo válido.'}});
@@ -728,6 +730,8 @@ function bindP(){const $=id=>document.getElementById(id);
   if(fn&&fn.ph)fn.ph.onchange=()=>{const pv=document.getElementById('phprev');pv.innerHTML='';for(const f of fn.ph.files){const im=document.createElement('img');im.src=URL.createObjectURL(f);pv.appendChild(im)}}}
 body.addEventListener('click',e=>{if(mode!=='f')return;const t=e.target;
  const fv=t.closest('[data-fv]');if(fv){setFV(fv.dataset.fv);return}
+ const ic=t.closest('[data-ics]');if(ic){const it=AGI[+ic.dataset.ics];if(it)sendIcs([it],'recordatorio.ics',null);return}
+ const agz=t.closest('[data-agz]');if(agz){show(agz.dataset.agz);return}
  const im=t.closest('img[data-ph]');if(im&&im.src){phOv.querySelector('img').src=im.src;phOv.hidden=false;return}
  const td=t.closest('[data-tdone]');if(td){const k=S.t[td.dataset.tdone];k.h=ymd();putT(k.id);return}
  const tu=t.closest('[data-tundo]');if(tu){const k=S.t[tu.dataset.tundo];k.h='';putT(k.id);return}
@@ -816,7 +820,7 @@ function bindLabor(){const f=document.getElementById('fT');if(!f)return;f.onsubm
  S.t[id]={id,a:selA,k:String(d.get('k')),z:String(d.get('z')||''),x:String(d.get('x')||'').trim(),d:dt,h:d.get('h')?(dt||ymd()):'',t:Date.now(),u:Date.now()};const a=S.a[selA];a.u=Date.now();put(a.id);putT(id)}}
 
 // ---------- vistas de la pestaña ----------
-const VT=[['list','Registros'],['tasks','Labores'],['route','Ruta del día'],['dash','Tablero'],['sync','Sincronizar']];
+const VT=[['list','Registros'],['agenda','Agenda'],['tasks','Labores'],['route','Ruta del día'],['dash','Tablero'],['sync','Sincronizar']];
 const tabsHTML=()=>`<div class="ftabs" role="tablist">${VT.map(([k,t])=>`<button data-fv="${k}" aria-pressed="${FV===k}">${t}${k==='tasks'?taskBadge():''}</button>`).join('')}</div>`;
 function taskBadge(){const now=ymd();const n=Object.values(S.t).filter(t=>!t.h&&t.d&&t.d<=now&&S.a[t.a]).length;return n?` <span class="bdg">${n}</span>`:''}
 function tasksHTML(){const now=ymd(),w=ymd(Date.now()+7*864e5);const T=Object.values(S.t).filter(t=>!t.h&&S.a[t.a]).sort((x,y)=>(x.d||'9').localeCompare(y.d||'9'));
@@ -875,7 +879,7 @@ function shSched(){if(!shOn())return;clearTimeout(shT);shT=setTimeout(shSync,400
 async function shCall(o){const r=await fetch(SHC.url,{method:'POST',body:JSON.stringify(Object.assign({k:SHC.k},o)),redirect:'follow'});return r.json()}
 async function shSync(manual){if(!shOn()||shBusy)return;if(!navigator.onLine){shMsg='Sin señal: se sincroniza al volver.';shUpd();return}shBusy=true;shMsg='Sincronizando…';shUpd();
  try{await upPhotos();const sent=Object.assign({},S.dirty);const items=Object.keys(sent).map(key=>{const[type,id]=key.split(':');const M=type==='a'?S.a:type==='n'?S.n:S.t,v=M[id];return v?{type,id,u:v.u||v.t||sent[key],data:v}:{type,id,u:sent[key],d:1}});
-  const r=await shCall({op:'sync',since:S.since,items});if(!r||!r.ok)throw new Error(r&&r.err||'error');
+  const r=await shCall({op:'sync',since:S.since,items,agenda:agItems().filter(i=>i.d>=ymd(Date.now()-30*864e5)).map(i=>({id:i.id,d:i.d,k:i.k,t:i.t,x:i.x,la:i.ll?+i.ll[0].toFixed(5):'',lo:i.ll?+i.ll[1].toFixed(5):''}))});if(!r||!r.ok)throw new Error(r&&r.err||'error');
   for(const k of Object.keys(sent))if(S.dirty[k]===sent[k])delete S.dirty[k];
   let ch=0;for(const it of r.items||[]){const key=it.type+':'+it.id;if(S.dirty[key])continue;const M=it.type==='a'?S.a:it.type==='n'?S.n:it.type==='t'?S.t:null;if(!M)continue;const cur=M[it.id];
    if(it.d){if(cur){delete M[it.id];ch++}continue}if(!cur||(cur.u||cur.t||0)<it.u){M[it.id]=it.data;ch++}}
@@ -905,7 +909,29 @@ function bindSync(){const f=document.getElementById('fS');if(!f)return;f.onsubmi
 const GS=`// Zonas Agrícolas · sincronización con Google Sheets
 const CLAVE = 'CAMBIA-ESTA-CLAVE';
 
-function doGet() { return out({ ok: true, app: 'Zonas Agrícolas' }); }
+function doGet(e) {
+  if (e && e.parameter && e.parameter.ics && e.parameter.ics === CLAVE && CLAVE !== 'CAMBIA-ESTA-CLAVE') return calendario();
+  return out({ ok: true, app: 'Zonas Agrícolas' });
+}
+
+function agenda(L) {
+  const h = hoja('Agenda'); h.clear();
+  const enc = ['Fecha', 'Tipo', 'Título', 'Detalle', 'Latitud', 'Longitud', 'id'];
+  h.getRange(1, 1, 1, enc.length).setValues([enc]).setFontWeight('bold'); h.setFrozenRows(1);
+  if (L.length) h.getRange(2, 1, L.length, enc.length).setValues(L.map(i => [i.d, i.k, i.t, i.x, i.la, i.lo, i.id])).setNumberFormat('@');
+}
+
+function calendario() {
+  const h = hoja('Agenda'), v = h.getDataRange().getDisplayValues().slice(1);
+  const e = s => String(s || '').replace(/\\\\/g, '\\\\\\\\').replace(/;/g, '\\\\;').replace(/,/g, '\\\\,').replace(/\\n/g, '\\\\n');
+  const st = Utilities.formatDate(new Date(), 'UTC', "yyyyMMdd'T'HHmmss'Z'");
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Zonas Agricolas//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Zonas Agrícolas', 'REFRESH-INTERVAL;VALUE=DURATION:PT6H'];
+  v.forEach(r => { if (!r[0]) return; const d = r[0].replace(/-/g, ''), hr = r[1] === 'Prospectar' ? '090000' : '080000';
+    L.push('BEGIN:VEVENT', 'UID:' + r[6] + '@zonas-agricolas', 'DTSTAMP:' + st, 'DTSTART:' + d + 'T' + hr, 'DURATION:PT30M', 'SUMMARY:' + e(r[2]), 'DESCRIPTION:' + e(r[3]), 'CATEGORIES:' + e(r[1]),
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + e(r[2]), 'TRIGGER:-PT0M', 'END:VALARM', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + e(r[2]), 'TRIGGER:-P1D', 'END:VALARM', 'END:VEVENT'); });
+  L.push('END:VCALENDAR');
+  return ContentService.createTextOutput(L.join('\\r\\n')).setMimeType(ContentService.MimeType.ICAL);
+}
 
 function doPost(e) {
   const r = JSON.parse(e.postData.contents);
@@ -914,6 +940,7 @@ function doPost(e) {
   try {
     if (r.op === 'photo') return out(foto(r));
     if (r.op === 'getphoto') return out(verFoto(r));
+    if (r.agenda) agenda(r.agenda);
     return out(sincronizar(r));
   } finally { lock.releaseLock(); }
 }
@@ -966,6 +993,46 @@ function foto(r) { const b = Utilities.newBlob(Utilities.base64Decode(r.b64), 'i
 function verFoto(r) { return { ok: true, b64: Utilities.base64Encode(DriveApp.getFileById(r.fid).getBlob().getBytes()) }; }
 `;
 
+// ---------- agenda y recordatorios ----------
+let AGP=true;try{AGP=localStorage.getItem('agtx-agp')!=='0'}catch(e){}
+const MESN=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function prospItems(){const out=[],now=new Date(),y0=now.getFullYear(),m0=now.getMonth();
+ for(const z of list){if(!STV[z.st])continue;const by={};
+  for(const r of z.rows||[]){if(r.f||!r.p||!r.p.size)continue;for(const m of r.p){const prev=m===1?12:m-1;if(r.p.has(prev)&&r.p.size<12)continue;if(r.p.size===12&&m!==1)continue;(by[m]=by[m]||[]).push(strip(r.n).replace(/^\*/,''))}}
+  for(const[ms,crops]of Object.entries(by)){const m=+ms-1;for(const yy of[y0,y0+1]){const rd=new Date(yy,m-3,1);const diff=(rd.getFullYear()-y0)*12+rd.getMonth()-m0;if(diff<0||diff>12)continue;
+   out.push({id:'p-'+z.k+'-'+yy+'-'+ms,d:ymd(rd),k:'Prospectar',t:'Prospectar '+z.n,x:'Siembra de '+[...new Set(crops)].join(', ')+' en '+MESN[m]+(rd.getFullYear()!==yy?'':'')+'. Contacta productores, empacadores y distribuidores de la zona.',ll:z.h,z:z.k})}}}
+ return out}
+function agItems(){const out=[],now=ymd();
+ for(const t of Object.values(S.t)){if(t.h||!t.d)continue;const a=S.a[t.a];if(!a)continue;const z=(a.z||[]).find(z=>z.id===t.z);out.push({id:'t-'+t.id,d:t.d,k:'Labor',t:t.k+' · '+(a.n||'Sin nombre'),x:[z&&z.c,t.x].filter(Boolean).join(' · '),ll:cen(a.g),a:a.id})}
+ for(const a of Object.values(S.a)){const f=nextOf(a.id);if(!f)continue;const n=notesOf(a.id).find(n=>n.f===f);out.push({id:'s-'+a.id+'-'+f,d:f,k:'Seguimiento',t:'Seguimiento · '+(a.n||'Sin nombre'),x:[a.c&&'Contacto: '+a.c,a.p&&'Tel. '+a.p,n&&n.x].filter(Boolean).join(' · '),ll:cen(a.g),a:a.id})}
+ if(AGP)out.push(...prospItems());
+ return out.sort((x,y)=>x.d.localeCompare(y.d))}
+const icsE=v=>String(v||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+const icsFold=l=>{const o=[];while(l.length>73){o.push(l.slice(0,73));l=' '+l.slice(73)}o.push(l);return o.join('\r\n')};
+function ics(items,name){const st=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Zonas Agricolas//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:'+icsE(name||'Zonas Agrícolas')];
+ for(const it of items){const d=it.d.replace(/-/g,'');const hr=it.k==='Prospectar'?'090000':'080000';L.push('BEGIN:VEVENT','UID:'+it.id+'@zonas-agricolas','DTSTAMP:'+st,'DTSTART:'+d+'T'+hr,'DURATION:PT30M','SUMMARY:'+icsE(it.t),'DESCRIPTION:'+icsE(it.x+(it.ll?'\nMapa: https://www.google.com/maps/search/?api=1&query='+it.ll[0].toFixed(5)+','+it.ll[1].toFixed(5):'')),...(it.ll?['GEO:'+it.ll[0].toFixed(5)+';'+it.ll[1].toFixed(5)]:[]),'CATEGORIES:'+icsE(it.k),
+  'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsE(it.t),'TRIGGER:-PT0M','END:VALARM','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsE(it.t),'TRIGGER:-P1D','END:VALARM','END:VEVENT')}
+ L.push('END:VCALENDAR');return L.map(icsFold).join('\r\n')}
+async function sendIcs(items,fn,btn){const data=ics(items),old=btn&&btn.textContent;const file=new File([data],fn,{type:'text/calendar'});
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Agenda'});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const u=URL.createObjectURL(file);const a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);if(btn){btn.textContent='Abre el archivo para agregarlo';setTimeout(()=>btn.textContent=old,3500)}}
+let AGI=[];
+function agendaHTML(){AGI=agItems();const now=ymd(),w=ymd(Date.now()+7*864e5),m=ymd(Date.now()+31*864e5);
+ const G=[['Vencido',AGI.filter(i=>i.d<now&&i.k!=='Prospectar'),'late'],['Hoy',AGI.filter(i=>i.d===now),'hoy'],['Próximos 7 días',AGI.filter(i=>i.d>now&&i.d<=w),''],['Este mes',AGI.filter(i=>i.d>w&&i.d<=m),''],['Más adelante',AGI.filter(i=>i.d>m),'']];
+ const col2=k=>k==='Labor'?'#c49a00':k==='Seguimiento'?'#1f6feb':'#13853b';
+ const row=(i,ix)=>`<div class="zone ag"><span class="sq" style="background:${col2(i.k)}"></span><span${i.a?` class="fa" data-a="${i.a}"`:i.z?` data-agz="${i.z}"`:''}><b>${esc(i.t)}</b><small>${esc(i.k)} · ${fdt(i.d+'T12:00')}</small>${i.x?`<small>${esc(i.x)}</small>`:''}</span><span class="d"><button class="sbtn" data-ics="${ix}" aria-label="Agregar a mi calendario">📅</button></span></div>`;
+ const fut=AGI.filter(i=>i.d>=now);
+ return`<p class="pm">Tus labores programadas, seguimientos${AGP?' y recordatorios de prospección (3 meses antes de la siembra de cada zona)':''}. Toca 📅 para mandar uno a tu calendario, o agrega toda la agenda: el teléfono te pregunta en qué app guardarla y te avisa el día anterior y el mismo día a las 8 a.m.</p>
+ <div class="pb"><button class="btn" id="agAll">📅 Agregar toda la agenda (${fut.length})</button>${shOn()?'<button class="btn g" id="agSub">Suscribir calendario (se actualiza solo)</button>':''}</div>
+ <label class="chk pm"><input type="checkbox" id="agP"${AGP?' checked':''}> Recordarme prospectar 3 meses antes de la siembra en las zonas de ${esc(Object.entries(STN).filter(([k])=>STV[k]).map(([,n])=>n).join(', '))}</label>
+ ${AGI.length?G.filter(g=>g[1].length).map(g=>`<h3 class="${g[2]}">${g[0]} (${g[1].length})</h3>${g[1].map(i=>row(i,AGI.indexOf(i))).join('')}`).join(''):'<div class="empty"><b>Agenda vacía.</b><p>Programa labores o fechas de seguimiento en tus clientes.</p></div>'}
+ <p class="pm" id="agmsg"></p>`}
+function bindAgenda(){const all=document.getElementById('agAll');if(!all)return;
+ all.onclick=()=>sendIcs(AGI.filter(i=>i.d>=ymd()),'agenda-zonas-agricolas.ics',all);
+ document.getElementById('agP').onchange=e=>{AGP=e.target.checked;try{localStorage.setItem('agtx-agp',AGP?'1':'0')}catch(x){}renderF()};
+ const sb=document.getElementById('agSub');if(sb)sb.onclick=async()=>{const u=SHC.url+'?ics='+encodeURIComponent(SHC.k);const msg=document.getElementById('agmsg');
+  await shSync(true);msg.innerHTML='En el iPhone: <b>Ajustes → Calendario → Cuentas → Agregar cuenta → Otra → Agregar calendario suscrito</b> y pega este enlace (ya está copiado). En Google Calendar: Otros calendarios → Desde URL.<textarea class="cp" readonly>'+esc(u)+'</textarea>';try{await navigator.clipboard.writeText(u)}catch(x){}}}
+
 drawLayers();
 return{render:renderF,get drawing(){return!!drawing},addPt,drawLayers,open,all:()=>Object.values(S.a),count:()=>Object.keys(S.a).length,startDraw};
 })();
@@ -995,6 +1062,40 @@ const WX=(()=>{const C={};
   <div class="wxd">${D.map(d=>`<div class="${d.lo<=0?'f0':d.lo<=1.5?'f1':''}"><small>${dn(d.d)}</small><b>${t(d.hi)}</b><span>${t(d.lo)}</span></div>`).join('')}</div><small class="pm">Máxima / mínima · ${esc(w.src)}</small>`}
  async function fill(){for(const el of document.querySelectorAll('.wx[data-ll]:not([data-done])')){el.dataset.done=1;el.innerHTML='<p class="pm">Cargando clima…</p>';const ll=el.dataset.ll.split(',').map(Number);const w=await get(ll);if(el.isConnected)el.innerHTML=html(w)}}
  return{get,fill,t}})();
+
+// ---------- clima del punto: actual, pronóstico e historial ----------
+const WXP=(()=>{const tU=c=>WX.t(c),wU=k=>miles?Math.round(k/1.609)+' mph':Math.round(k)+' km/h',rU=mm=>miles?(mm/25.4).toFixed(2)+' in':mm.toFixed(1)+' mm';
+ const CD={clearsky:'Despejado',fair:'Mayormente despejado',partlycloudy:'Parcialmente nublado',cloudy:'Nublado',fog:'Niebla',rain:'Lluvia',lightrain:'Lluvia ligera',heavyrain:'Lluvia fuerte',rainshowers:'Chubascos',lightrainshowers:'Chubascos ligeros',heavyrainshowers:'Chubascos fuertes',rainandthunder:'Lluvia con tormenta',sleet:'Aguanieve',snow:'Nieve',lightsnow:'Nieve ligera'};
+ const TXT={'Clear':'Despejado','Sunny':'Soleado','Mostly Clear':'Mayormente despejado','Mostly Sunny':'Mayormente soleado','Partly Cloudy':'Parcialmente nublado','Partly Sunny':'Parcialmente soleado','Mostly Cloudy':'Mayormente nublado','Cloudy':'Nublado','Overcast':'Cubierto','Fog':'Niebla','Fog/Mist':'Niebla','Mist':'Neblina','Haze':'Bruma','Light Rain':'Lluvia ligera','Rain':'Lluvia','Heavy Rain':'Lluvia fuerte','Thunderstorm':'Tormenta','Light Drizzle':'Llovizna','Windy':'Ventoso','Breezy':'Con viento'};
+ async function current(ll){try{const p=await fetch('https://api.weather.gov/points/'+ll[0].toFixed(4)+','+ll[1].toFixed(4),{headers:{Accept:'application/geo+json'}});
+   if(p.ok){const pj=await p.json();const st=await fetch(pj.properties.observationStations).then(r=>r.json());const sid=st.features[0].properties.stationIdentifier,sn=st.features[0].properties.name;
+    const o=(await fetch('https://api.weather.gov/stations/'+sid+'/observations/latest').then(r=>r.json())).properties;
+    return{t:o.temperature.value,h:o.relativeHumidity.value,w:o.windSpeed.value,wd:o.windDirection.value,s:TXT[o.textDescription]||o.textDescription||'',at:o.timestamp,src:'Estación '+sid+' · '+sn}}}catch(e){}
+  try{const r=await fetch('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat='+ll[0].toFixed(3)+'&lon='+ll[1].toFixed(3));const j=await r.json();const q=j.properties.timeseries[0],d=q.data.instant.details,sy=(q.data.next_1_hours||{}).summary?.symbol_code||'';
+   return{t:d.air_temperature,h:d.relative_humidity,w:d.wind_speed*3.6,wd:d.wind_from_direction,s:CD[sy.replace(/_(day|night|polartwilight)$/,'')]||'',at:q.time,src:'MET Norway (modelo, se actualiza cada hora)'}}catch(e){return null}}
+ async function hist(ll,days){const e=new Date(Date.now()-864e5),s=new Date(e.getTime()-days*864e5),f=d=>d.toISOString().slice(0,10).replace(/-/g,'');
+  const r=await fetch('https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M_MAX,T2M_MIN,PRECTOTCORR&community=AG&longitude='+ll[1].toFixed(4)+'&latitude='+ll[0].toFixed(4)+'&start='+f(s)+'&end='+f(e)+'&format=JSON');if(!r.ok)return null;const j=await r.json(),P=j.properties.parameter;
+  return Object.keys(P.T2M_MAX).map(k=>({d:k.slice(0,4)+'-'+k.slice(4,6)+'-'+k.slice(6),hi:P.T2M_MAX[k],lo:P.T2M_MIN[k],p:P.PRECTOTCORR[k]})).filter(x=>x.hi>-900&&x.lo>-900)}
+ const dir=g=>g==null?'':['N','NE','E','SE','S','SO','O','NO'][Math.round(g/45)%8];
+ function chart(H){if(!H||!H.length)return'';const W=320,Hh=120,lo=Math.min(...H.map(x=>x.lo)),hi=Math.max(...H.map(x=>x.hi)),pm=Math.max(5,...H.map(x=>x.p||0)),n=H.length,X=i=>8+i*(W-16)/(n-1||1),Y=v=>10+(hi-v)/(hi-lo||1)*(Hh-40);
+  const line=k=>H.map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(x[k]).toFixed(1)).join(' ');const z0=lo<0&&hi>0?`<line x1="8" x2="${W-8}" y1="${Y(0)}" y2="${Y(0)}" stroke="#1f6feb" stroke-dasharray="3 3"/>`:'';
+  return`<svg viewBox="0 0 ${W} ${Hh}" class="wch" role="img" aria-label="Temperatura máxima y mínima y lluvia diaria">${H.map((x,i)=>x.p>0.2?`<rect x="${X(i)-2}" y="${Hh-4-(x.p/pm)*26}" width="4" height="${(x.p/pm)*26}" fill="#4fa3e0"/>`:'').join('')}${z0}<path d="${line('hi')}" fill="none" stroke="#d0142a" stroke-width="2"/><path d="${line('lo')}" fill="none" stroke="#1f6feb" stroke-width="2"/></svg><div class="wlg"><span><i style="background:#d0142a"></i>Máxima</span><span><i style="background:#1f6feb"></i>Mínima</span><span><i style="background:#4fa3e0"></i>Lluvia</span></div>`}
+ let cur=null;
+ function html(p){return`<button class="back" id="wxback">← Volver</button><h2 style="font-size:30px">Clima</h2><p class="sub">${esc(p.title||'Punto en el mapa')} · ${ll6(p.ll)}</p>
+  <div class="wx" id="wxnow"><p class="pm">Consultando clima actual…</p></div><div class="wx" data-ll="${p.ll[0]},${p.ll[1]}"></div>
+  <div class="wx" id="wxh"><div class="wxh"><b>Historial</b><select id="wxd"><option value="30">Últimos 30 días</option><option value="90">Últimos 90 días</option><option value="365">Último año</option></select></div><div id="wxhb"><p class="pm">Cargando historial…</p></div></div>
+  <div class="pb"><a class="btn g" href="${gdir(ll6(p.ll))}" target="_blank" rel="noopener">Cómo llegar</a></div>`}
+ async function fillNow(p){const el=document.getElementById('wxnow');if(!el)return;const c=await current(p.ll);if(!el.isConnected)return;
+  el.innerHTML=c&&c.t!=null?`<div class="wxh"><b>Ahora</b><small class="pm">${c.at?new Date(c.at).toLocaleString('es-MX',{hour:'numeric',minute:'2-digit',day:'numeric',month:'short'}):''}</small></div><div class="kpis"><div class="kpi"><b>${tU(c.t)}</b><span>${esc(c.s||'Temperatura')}</span></div><div class="kpi"><b>${c.h!=null?Math.round(c.h)+'%':'—'}</b><span>humedad · viento ${c.w!=null?wU(c.w)+' '+dir(c.wd):'—'}</span></div></div><small class="pm">${esc(c.src)}</small>`:'<p class="pm">No se pudo consultar el clima actual.</p>'}
+ async function fillHist(p,days){const el=document.getElementById('wxhb');if(!el)return;el.innerHTML='<p class="pm">Cargando historial…</p>';let H=null;try{H=await hist(p.ll,days)}catch(e){}if(!el.isConnected)return;
+  if(!H||!H.length){el.innerHTML='<p class="pm">No se pudo cargar el historial.</p>';return}
+  const rain=H.reduce((s,x)=>s+(x.p||0),0),fr=H.filter(x=>x.lo<=0).length,mx=H.reduce((a,x)=>x.hi>a.hi?x:a),mn=H.reduce((a,x)=>x.lo<a.lo?x:a);
+  el.innerHTML=`<div class="kpis k4"><div class="kpi"><b>${rU(rain)}</b><span>lluvia acumulada</span></div><div class="kpi"><b>${fr}</b><span>días con helada (≤ ${tU(0)})</span></div><div class="kpi"><b>${tU(mx.hi)}</b><span>máxima · ${fdtS(mx.d)}</span></div><div class="kpi"><b>${tU(mn.lo)}</b><span>mínima · ${fdtS(mn.d)}</span></div></div>${chart(H)}<small class="pm">NASA POWER (datos diarios, con 2 a 4 días de retraso)</small>`}
+ const fdtS=d=>new Date(d+'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'short'});
+ function bind(p){cur=p;document.getElementById('wxback').onclick=()=>{wxP=null;render()};const s=document.getElementById('wxd');s.onchange=()=>fillHist(p,+s.value);fillNow(p);fillHist(p,30);WX.fill()}
+ return{html,bind}})();
+let wxP=null;
+function showWx(ll,title){if(mode!=='x')setMode('x',true);wxP={ll,title};map.closePopup();render();sheetUp('half');body.scrollTop=0}
 
 document.getElementById('oname').textContent=O.n;applyST();drawO();filtB();setMode(mode,true);render();
 // ---------- buscador ----------
