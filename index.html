@@ -135,7 +135,7 @@ a{color:inherit}
 .le small{display:block;color:var(--accd);font-size:13px}.lnk{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:13px;padding:6px 0;cursor:pointer;min-height:32px}
 .late{color:var(--red);font-weight:700}.nxt{color:var(--accd);font-weight:700}.dang{color:var(--red)!important;border-color:var(--red)!important}
 @media(max-width:860px){h1{font-size:22px!important}#top{padding:10px 14px 8px!important}.leaflet-control-attribution{font-size:9px;max-width:70%}#mode{padding:12px 16px 0;position:sticky;top:0;z-index:5;background:var(--bg);padding-bottom:8px}#top .sub{display:none}#map{height:62vh}}
-#top{padding-top:max(14px,env(safe-area-inset-top))!important}#dbar{bottom:max(16px,env(safe-area-inset-bottom))}
+#sbar{position:absolute;top:10px;left:56px;right:62px;z-index:1002;max-width:520px}#sbar .srow{display:flex;gap:6px;background:#fff;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.3);padding:4px}#sq{flex:1;border:0;font-size:16px;padding:8px 10px;background:none;color:var(--ink);min-width:0;outline:none}#sbar .sx{border:0;background:none;font-size:18px;width:40px;cursor:pointer;color:var(--mute)}#sres{margin-top:6px;background:#fff;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.3);max-height:52vh;overflow:auto}#sres:empty{display:none}#sres .sg{font-size:12px;color:var(--mute);padding:8px 12px 2px;text-transform:uppercase;letter-spacing:.03em}#sres .si{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:9px 12px;font-size:15px;color:var(--ink);cursor:pointer}#sres .si small{display:block;color:var(--mute);font-size:12px;margin-top:2px}#sres .si.web{color:var(--accd)}.unb{font-size:13px;font-weight:600;background:none;border:1px solid var(--line);padding:0 12px;min-height:34px;cursor:pointer;color:var(--mute)}.unb:first-child{border-radius:999px 0 0 999px}.unb:last-child{border-radius:0 999px 999px 0;margin-left:-1px}.unb[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#top{padding-top:max(14px,env(safe-area-inset-top))!important}#dbar{bottom:max(16px,env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -222,7 +222,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const hav=(a,b)=>{const R=6371,r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const rng=s=>{const o=new Set();if(!s)return o;for(const part of s.split(',')){let[a,b]=part.split('-').map(Number);if(!b)b=a;let m=a;for(let k=0;k<12;k++){o.add(m);if(m===b)break;m=m%12+1}}return o};
 const nf=v=>Math.round(v).toLocaleString('es-MX');const na=v=>v<10?v.toLocaleString('es-MX',{maximumFractionDigits:2}):nf(v);
-let miles=true,month=null,sel=null,selC=null,maxD=Infinity,picking=false,tab='reg',metric='',fc='',ph='a';
+let miles=true;try{miles=localStorage.getItem('agtx-units')!=='km'}catch(e){}let month=null,sel=null,selC=null,maxD=Infinity,picking=false,tab='reg',metric='',fc='',ph='a';
 let O={n:'San Antonio',ll:[29.4241,-98.4936]};
 try{const v=JSON.parse(localStorage.getItem('agtx-orig')||'null');if(v&&v.ll)O=v}catch(e){}
 const KM=0.621371;
@@ -357,9 +357,10 @@ function filters(){const o=(v,t,sl)=>`<option value="${v}"${sl?' selected':''}>$
  <div class="ctl w"><label for="mes">Mes</label><select id="mes">${o('0','Todo el año',!month)}${MESL.map((m,i)=>o(i+1,m[0].toUpperCase()+m.slice(1)+(i+1===NOW?' (este mes)':''),month===i+1)).join('')}</select></div>
  <div class="ctl"><label for="orig">Origen</label><select id="orig"><optgroup label="Texas">${C.map((c,i)=>c[3]?'':opt(c,i)).join('')}</optgroup><optgroup label="México">${C.map((c,i)=>c[3]?opt(c,i):'').join('')}</optgroup>${C.some(c=>c[0]===O.n)?'':`<option selected value="x">${esc(O.n)}</option>`}</select><button class="sbtn" id="pick" aria-pressed="${picking}">En mapa</button></div>
  <div class="ctl"><label for="dist">Hasta</label><input type="range" id="dist" min="25" max="${miles?800:1300}" step="25" value="${isFinite(maxD)?Math.round((miles?maxD*KM:maxD)/25)*25:(miles?800:1300)}"><output id="dout">${isFinite(maxD)?big(maxD):'sin límite'}</output></div>
+ <div class="ctl"><label>Unidades</label><div><button class="unb" data-u="mi" aria-pressed="${miles}">Millas</button><button class="unb" data-u="km" aria-pressed="${!miles}">Kilómetros</button></div></div>
  <div class="ctl w"><label>Estados</label><div class="sts">${Object.entries(STN).map(([k,n])=>`<button class="stb" data-st="${k}" aria-pressed="${STV[k]}">${n}</button>`).join('')}</div></div>
  <div class="ctl w"><label for="vista">Vista</label><select id="vista">${o('reg','Regiones',tab==='reg')}${o('sat','Tierras de cultivo vistas por satélite',tab==='sat')}</select></div>
- <div class="ctl"><label for="metric">Colorear</label><select id="metric" title="Colorear condados por un dato que no es cultivo"><option value="">Condados sin color</option>${fc&&metric===fc?`<option value="${esc(fc)}" selected>Según el cultivo elegido</option>`:''}${MET.filter(g=>!/^(Hortalizas|Cultivos)/.test(g[0])).map(g=>`<optgroup label="${esc(g[0])}">${g[1].map(m=>`<option value="${esc(m[0])}"${m[0]===metric?' selected':''}>${esc(m[1])}</option>`).join('')}</optgroup>`).join('')}</select><button class="sbtn" id="unit">${miles?'Ver km':'Ver mi'}</button></div>
+ <div class="ctl"><label for="metric">Colorear</label><select id="metric" title="Colorear condados por un dato que no es cultivo"><option value="">Condados sin color</option>${fc&&metric===fc?`<option value="${esc(fc)}" selected>Según el cultivo elegido</option>`:''}${MET.filter(g=>!/^(Hortalizas|Cultivos)/.test(g[0])).map(g=>`<optgroup label="${esc(g[0])}">${g[1].map(m=>`<option value="${esc(m[0])}"${m[0]===metric?' selected':''}>${esc(m[1])}</option>`).join('')}</optgroup>`).join('')}</select></div>
  </div>${legend()}`}
 function bindF(){const o=document.getElementById('orig');if(!o)return;
  o.onchange=()=>{const c=C[+o.value];if(c)setO({n:c[0],ll:[c[1],c[2]]})};
@@ -367,7 +368,7 @@ function bindF(){const o=document.getElementById('orig');if(!o)return;
  const d=document.getElementById('dist');d.oninput=()=>{const v=+d.value,mx=miles?800:1300;maxD=v>=mx?Infinity:(miles?v/KM:v);document.getElementById('dout').textContent=isFinite(maxD)?big(maxD):'sin límite';drawO();filtB();restyle();renderList(true)};
  document.getElementById('crop').onchange=e=>{fc=e.target.value;metric=fc;if(metric){colorC();ctyFill.addTo(map)}else ctyFill.remove();restyle();render()};
  document.getElementById('metric').onchange=e=>{metric=e.target.value;if(metric!==fc)fc='';restyle();if(metric){colorC();ctyFill.addTo(map)}else ctyFill.remove();render()};
- document.getElementById('unit').onclick=()=>{miles=!miles;drawO();render()};
+ for(const b of document.querySelectorAll('.unb'))b.onclick=()=>{const m=b.dataset.u==='mi';if(m===miles)return;miles=m;try{localStorage.setItem('agtx-units',m?'mi':'km')}catch(e){}drawO();render()};
  document.getElementById('ph').onchange=e=>{ph=e.target.value;restyle();render()};
  document.getElementById('mes').onchange=e=>{month=+e.target.value||null;restyle();render()};
  document.getElementById('vista').onchange=e=>setTab(e.target.value);
@@ -514,8 +515,8 @@ function startDraw(kind,areaId,r){drawing={k:kind,a:areaId,r};pts=[];map.closePo
 function endDraw(){drawing=null;pts=[];DL.clearLayers();map.doubleClickZoom.enable();for(const p of panes())p.style.pointerEvents='';document.getElementById('map').classList.remove('drawing');bar.hidden=true}
 function updBar(){if(!drawing){bar.hidden=true;return}bar.hidden=false;
  const w=drawing.k==='z'?'la zona de cultivo':'el contorno del área';
- const len=pts.reduce((t,p,i)=>i?t+hav(pts[i-1],p)*1000:0,0),fm=m=>m<1000?nf(m)+' m ('+nf(m*3.2808)+' ft)':(m/1000).toFixed(2)+' km ('+(m/1609.34).toFixed(2)+' mi)';
- bar.innerHTML=drawing.k==='m'?`<p><b>Medir</b> · toca el mapa para agregar puntos</p><p style="font-size:16px"><b>${fm(len)}</b>${pts.length>2?` · superficie <b>${na(acres(pts))} acres</b> (${(acres(pts)*0.404686).toFixed(2)} ha) · perímetro ${fm(len+hav(pts[pts.length-1],pts[0])*1000)}`:''}</p><div class="pb"><button class="btn g" data-d="gps">Punto en mi ubicación</button><button class="btn g" data-d="undo"${pts.length?'':' disabled'}>Deshacer</button><button class="btn" data-d="x">Salir</button></div>`:drawing.k==='p'?`<p><b>Toca el mapa</b> donde está el ${drawing.r==='Cliente'?'cliente':'prospecto'} (su oficina, bodega o rancho)</p><div class="pb"><button class="btn g" data-d="gps">Usar mi ubicación</button><button class="btn g" data-d="x">Cancelar</button></div>`:`<p><b>${pts.length?pts.length+' punto'+(pts.length>1?'s':''):'Toca el mapa'}</b> · marca ${w} punto por punto${pts.length>2?' · '+na(acres(pts))+' acres':''}</p><div class="pb"><button class="btn g" data-d="gps">Punto en mi ubicación</button><button class="btn g" data-d="undo"${pts.length?'':' disabled'}>Deshacer</button><button class="btn g" data-d="x">Cancelar</button><button class="btn" data-d="ok"${pts.length>2?'':' disabled'}>Terminar</button></div>`;
+ const len=pts.reduce((t,p,i)=>i?t+hav(pts[i-1],p)*1000:0,0),fm=m=>miles?(m<1609.34?nf(m*3.2808)+' ft ('+nf(m)+' m)':(m/1609.34).toFixed(2)+' mi ('+(m/1000).toFixed(2)+' km)'):(m<1000?nf(m)+' m ('+nf(m*3.2808)+' ft)':(m/1000).toFixed(2)+' km ('+(m/1609.34).toFixed(2)+' mi)');
+ bar.innerHTML=drawing.k==='m'?`<p><b>Medir</b> · toca el mapa para agregar puntos</p><p style="font-size:16px"><b>${fm(len)}</b>${pts.length>2?` · superficie ${miles?`<b>${na(acres(pts))} acres</b> (${(acres(pts)*0.404686).toFixed(2)} ha)`:`<b>${na(acres(pts)*0.404686)} ha</b> (${na(acres(pts))} acres)`} · perímetro ${fm(len+hav(pts[pts.length-1],pts[0])*1000)}`:''}</p><div class="pb"><button class="btn g" data-d="gps">Punto en mi ubicación</button><button class="btn g" data-d="undo"${pts.length?'':' disabled'}>Deshacer</button><button class="btn" data-d="x">Salir</button></div>`:drawing.k==='p'?`<p><b>Toca el mapa</b> donde está el ${drawing.r==='Cliente'?'cliente':'prospecto'} (su oficina, bodega o rancho)</p><div class="pb"><button class="btn g" data-d="gps">Usar mi ubicación</button><button class="btn g" data-d="x">Cancelar</button></div>`:`<p><b>${pts.length?pts.length+' punto'+(pts.length>1?'s':''):'Toca el mapa'}</b> · marca ${w} punto por punto${pts.length>2?' · '+na(acres(pts))+' acres':''}</p><div class="pb"><button class="btn g" data-d="gps">Punto en mi ubicación</button><button class="btn g" data-d="undo"${pts.length?'':' disabled'}>Deshacer</button><button class="btn g" data-d="x">Cancelar</button><button class="btn" data-d="ok"${pts.length>2?'':' disabled'}>Terminar</button></div>`;
  DL.clearLayers();if(pts.length&&drawing.k==='m'){L.polyline(pts,{renderer:rD,color:'#ffd60a',weight:3,interactive:false}).addTo(DL);if(pts.length>2)L.polygon(pts,{renderer:rD,stroke:false,fillColor:'#ffd60a',fillOpacity:.2,interactive:false}).addTo(DL)}
  if(pts.length){L.polygon(drawing.k==='m'?[]:pts,{renderer:rD,color:'#fff',weight:2.5,dashArray:'5 5',fillColor:drawing.k==='z'?'#ffd60a':'#00e5ff',fillOpacity:.25,interactive:false}).addTo(DL);
   pts.forEach((p,i)=>L.circleMarker(p,{renderer:rD,radius:i?5:8,color:'#111',weight:2,fillColor:i?'#fff':'#ffd60a',fillOpacity:1,interactive:false}).addTo(DL))}}
@@ -656,10 +657,45 @@ body.addEventListener('click',e=>{if(mode!=='f')return;const t=e.target;
  const nd=t.closest('[data-ndel]');if(nd){const id=nd.dataset.ndel;if(confirmDel==='n'+id){delN(id);confirmDel=null}else confirmDel='n'+id;renderF();return}
  const zs=t.closest('[data-zs]');if(zs&&!t.closest('button')){selZ=zs.dataset.zs;drawLayers();const a=S.a[selA],z=a.z.find(z=>z.id===selZ);if(z)map.flyToBounds(z.g,{padding:[60,60],maxZoom:17,duration:.5});renderF()}});
 drawLayers();
-return{render:renderF,get drawing(){return!!drawing},addPt,drawLayers,count:()=>Object.keys(S.a).length,startDraw};
+return{render:renderF,get drawing(){return!!drawing},addPt,drawLayers,open,all:()=>Object.values(S.a),count:()=>Object.keys(S.a).length,startDraw};
 })();
 
 document.getElementById('oname').textContent=O.n;applyST();drawO();filtB();setMode(mode,true);render();
+// ---------- buscador ----------
+const nrm=t=>(t||'').toString().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const sbar=document.createElement('div');sbar.id='sbar';sbar.hidden=true;
+sbar.innerHTML='<div class="srow"><input id="sq" type="text" placeholder="Buscar cliente, condado, ciudad, empresa o lugar" autocomplete="off" enterkeyhint="search"><button class="sx" id="sxb" aria-label="Cerrar">✕</button></div><div id="sres"></div>';
+document.getElementById('map').appendChild(sbar);L.DomEvent.disableClickPropagation(sbar);L.DomEvent.disableScrollPropagation(sbar);sbar.addEventListener('click',e=>e.stopPropagation());
+const sq=sbar.querySelector('#sq'),sres=sbar.querySelector('#sres');let SR=[],stmr=null;
+const SeaC=L.Control.extend({options:{position:'topleft'},onAdd(){const d=L.DomUtil.create('div','leaflet-bar');d.innerHTML='<a href="#" role="button" title="Buscar" aria-label="Buscar" style="font-size:15px;line-height:30px">🔍</a>';L.DomEvent.disableClickPropagation(d);d.firstChild.onclick=e=>{e.preventDefault();openS()};return d}});
+new SeaC().addTo(map);
+function openS(){sbar.hidden=false;sq.focus();sq.select();runS()}
+function closeS(){sbar.hidden=true;sq.blur()}
+sbar.querySelector('#sxb').onclick=closeS;
+sq.addEventListener('input',()=>{clearTimeout(stmr);stmr=setTimeout(runS,120)});
+sq.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(SR.length&&!/^web/.test(SR[0].g))pickS(0);else webS()}if(e.key==='Escape')closeS()});
+function runS(){const q=nrm(sq.value.trim());SR=[];
+ const co=sq.value.match(/^\s*(-?\d{1,2}(?:\.\d+)?)\s*[, ]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/);
+ if(co){const ll=[+co[1],+co[2]];SR.push({g:'Coordenadas',t:ll[0]+', '+ll[1],go:()=>{map.flyTo(ll,16,{duration:.6});pop(ll,'Coordenadas')}})}
+ if(q.length>=2){const hit=(...f)=>f.some(x=>nrm(x).includes(q));let n;
+  n=0;for(const a of F.all())if(hit(a.n,a.f,a.c,a.p,a.ty)&&n++<8)SR.push({g:'Mis clientes y áreas',t:(a.n||'Sin nombre')+(a.f?' · '+a.f:''),s:a.r+' · '+a.ac,go:()=>F.open(a.id,true)});
+  n=0;for(const z of list)if(hit(z.n)&&n++<5)SR.push({g:'Zonas hortícolas',t:z.n,go:()=>show(z.k)});
+  n=0;for(const c of CTY)if(hit(c.n)&&n++<8){const st=c.st||'TX';SR.push({g:'Condados y municipios',t:c.n+(st==='TX'?' (condado)':''),s:STN[st]||st,go:()=>{showCounty(c.n);const p=cpoly[c.n];if(p)map.flyToBounds(p.getBounds(),{maxZoom:10,duration:.6})}})}
+  n=0;for(const c of C)if(hit(c[0])&&n++<5)SR.push({g:'Ciudades',t:c[0],go:()=>{map.flyTo([c[1],c[2]],12,{duration:.6});pop([c[1],c[2]],c[0])}});
+  n=0;for(const b of B)if(hit(b[0],b[5],b[1])&&n++<10)SR.push({g:'Empresas',t:b[0],s:[b[5],b[1]].filter(Boolean).join(' · '),go:()=>{map.flyTo([b[3],b[4]],15,{duration:.6});setTimeout(()=>popB(b),650)}});
+ }
+ if(q.length>=3)SR.push({g:'web',t:'Buscar "'+sq.value.trim()+'" en internet (ranchos, calles, pueblos)',go:webS});
+ drawS()}
+function drawS(msg){let h='',last='';SR.forEach((r,i)=>{if(r.g!=='web'&&r.g!==last){h+='<div class="sg">'+esc(r.g)+'</div>';last=r.g}h+='<button class="si'+(r.g==='web'?' web':'')+'" data-i="'+i+'"><b>'+esc(r.t)+'</b>'+(r.s?'<small>'+esc(r.s)+'</small>':'')+'</button>'});
+ if(msg)h+='<div class="sg">'+esc(msg)+'</div>';
+ if(!h&&sq.value.trim().length>=2)h='<div class="sg">Sin resultados</div>';sres.innerHTML=h}
+sres.addEventListener('click',e=>{const b=e.target.closest('.si');if(b)pickS(+b.dataset.i)});
+function pickS(i){const r=SR[i];if(!r)return;if(r.g!=='web')closeS();if(innerWidth<=860)document.getElementById('map').scrollIntoView({block:'start',behavior:'smooth'});r.go()}
+async function webS(){const q=sq.value.trim();if(q.length<3)return;SR=SR.filter(r=>r.g!=='web');drawS('Buscando en internet…');
+ try{const u='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&countrycodes=us,mx&accept-language=es&viewbox=-109.3,36.8,-93.2,21.7&q='+encodeURIComponent(q);
+  const r=await fetch(u,{headers:{Accept:'application/json'}});const js=await r.json();
+  for(const p of js){const ll=[+p.lat,+p.lon],nm=p.display_name.split(',');SR.push({g:'Internet (OpenStreetMap)',t:nm.slice(0,2).join(','),s:nm.slice(2,5).join(',').trim(),go:()=>{map.flyTo(ll,15,{duration:.6});pop(ll,nm[0])}})}
+  drawS(js.length?'':'Internet: sin resultados')}catch(e){drawS('No se pudo buscar en internet')}}
 }
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
