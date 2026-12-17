@@ -128,8 +128,8 @@ a{color:inherit}
 #map.drawing{cursor:crosshair}#map.drawing .leaflet-container{cursor:crosshair}
 .btn.big{min-height:52px;font-size:17px;width:100%;justify-content:center}.fhead{margin:14px 0 6px}.empty{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}.empty p{margin:6px 0 0;color:var(--mute);font-size:15px}
 .ff{display:grid;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}.ff h3{margin:4px 0}.ff label{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:500}
-.ff input,.ff textarea,.ff select{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);background:#fff;border:1px solid #c9c7bf;border-radius:8px;min-height:44px;padding:8px 10px;width:100%}.ff textarea{resize:vertical}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fdat p{margin:4px 0;font-size:15px}
+.ff input,.ff textarea,.ff select,#sq{font-size:17px;line-height:1.35;font-family:inherit;box-sizing:border-box;min-width:0;max-width:100%;color:var(--ink);background:#fff;border:1px solid #c9c7bf;border-radius:8px;min-height:44px;padding:8px 10px;width:100%}.ff textarea{resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.two>label,.ff label{min-width:0}.ff input[type=date],.ff input[type=datetime-local]{-webkit-appearance:none;appearance:none;display:block;text-align:left;width:100%}.ff input[type=date]::-webkit-date-and-time-value,.ff input[type=datetime-local]::-webkit-date-and-time-value{text-align:left}.ff input[type=checkbox]{width:20px;min-height:0}.ff input[type=file]{font-size:15px;border:0;padding:0;min-height:0;background:none}.fdat p{margin:4px 0;font-size:15px}
 .fz{cursor:pointer;border-radius:8px;padding:10px 8px}.fz.on{background:#fff6cc}
 .log{margin:8px 0}.le{border-left:3px solid var(--acc);background:var(--card);border-radius:0 10px 10px 0;padding:10px 12px;margin:10px 0}.le p{margin:6px 0;font-size:15px;white-space:normal}.lh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mute)}.lh time{margin-left:auto}.lt{font-weight:700;color:var(--ink)}
 .le small{display:block;color:var(--accd);font-size:13px}.lnk{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:13px;padding:6px 0;cursor:pointer;min-height:32px}
@@ -154,6 +154,16 @@ a{color:inherit}
  #sbar{top:calc(env(safe-area-inset-top) + 10px)}
  #dbar{bottom:106px!important}
 }
+.ftabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0 6px;padding-bottom:2px;scrollbar-width:none}.ftabs::-webkit-scrollbar{display:none}.ftabs button{flex:none;font:600 14px inherit;font-family:inherit;padding:0 12px;min-height:36px;border-radius:999px;border:1px solid var(--line);background:var(--plane);color:var(--ink);cursor:pointer}.ftabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.bdg{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:12px;line-height:18px;text-align:center}
+.lt.late,h3.late{color:var(--red)}.lt.hoy,h3.hoy{color:var(--or)}.lt.ok{color:#13853b}.chk{display:flex!important;align-items:center;gap:8px;flex-direction:row!important}.chk input{width:20px;height:20px}
+.phs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.phs img{width:84px;height:84px;object-fit:cover;border-radius:8px;cursor:zoom-in;background:#eee}.phx{font-size:12px;color:var(--mute)}.phl{cursor:pointer}.phl input{margin-top:6px}
+#phov{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center}#phov[hidden]{display:none}#phov img{max-width:100%;max-height:100%;object-fit:contain}#phov button{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:12px;width:44px;height:44px;border-radius:22px;border:0;background:#fff;font-size:20px}
+.calc>summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:baseline;min-height:36px}.calc>summary::-webkit-details-marker{display:none}.calc>summary small{color:var(--mute)}.calc[open]>summary{margin-bottom:8px}
+.kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}.funnel{display:grid;gap:6px;margin:8px 0 14px}.fr{display:grid;grid-template-columns:150px 1fr 34px;align-items:center;gap:8px;font-size:14px}.fr i{display:block;height:14px;border-radius:7px;min-width:3px}.fr b{text-align:right}.alertp{background:#fff1f0;border:1px solid #ffd3cf;border-radius:10px;padding:10px 12px;color:var(--red)}
+.zone.rt{cursor:default}.rn{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:13px;background:#1f6feb;color:#fff;font-weight:700;font-size:13px;flex:none}.rtn{display:flex!important;align-items:center;justify-content:center;background:#1f6feb;color:#fff;font-weight:700;font-size:13px;border-radius:13px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.wx{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.wxh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.frz{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:#1f6feb;color:#fff}.frz.r{background:#4fd1e0;color:#063}.frz.al{background:var(--red)}.wxd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.wxd div{padding:6px 2px;border-radius:8px;background:var(--bg)}.wxd small{display:block;font-size:11px;color:var(--mute)}.wxd b{display:block;font-size:14px}.wxd span{font-size:13px;color:#1f6feb}.wxd .f0{background:#dbe8ff}.wxd .f1{background:#e3fbfd}
+.steps{padding-left:20px;line-height:1.5}.steps li{margin:6px 0}pre.code{max-height:220px;overflow:auto;font-size:11px;background:#1c1c1a;color:#f6f5f0;padding:10px;border-radius:8px;white-space:pre}
+#body .btn{font-weight:600}#body .btn.big{font-weight:700}
 #top{padding-top:max(14px,env(safe-area-inset-top))!important}#dbar{bottom:max(16px,env(safe-area-inset-bottom))}
 </style>
 </head>
@@ -513,9 +523,10 @@ function renderList(only){const el=document.getElementById('zl');if(only&&el){el
  <p class="note">Distancia por carretera y tiempo: estimados (línea recta × 1.2 a 100 km/h); "Cómo llegar" abre la ruta exacta en Google Maps. Empacadores y embarcadores: lista de contactos de embarcadores del USDA (abril 2026), guías de la industria y fuentes públicas; ubicación aproximada a la ciudad. Semillas: Texas A&amp;M AgriLife (ensayos de variedades 2025) y fuentes públicas. Distribuidores (Helena, Nutrien, Wilbur-Ellis, Simplot y otros), semilleras locales, feed &amp; seed, cooperativas y tiendas agrícolas: Overture Maps, base abierta de lugares (noviembre 2026), con ubicación real del negocio. Calendarios típicos de Texas; varían por año. Confirma datos antes de visitar.</p>`;
  bindF()}
 function render(){if(mode==='f'){F.render();return}
- if(selC){body.innerHTML=countyDetail(selC);document.getElementById('back').onclick=()=>{const k=C2Z[selC];selC=null;if(k)show(k,false);else render()};return}
- if(sel){body.innerHTML=zoneDetail(Z[sel]);document.getElementById('back').onclick=()=>{sel=null;restyle();render();map.flyToBounds(TX,{duration:.6})};return}
+ if(selC){body.innerHTML=countyDetail(selC);addWx(CTY.find(x=>x.n===selC)?.c);document.getElementById('back').onclick=()=>{const k=C2Z[selC];selC=null;if(k)show(k,false);else render()};return}
+ if(sel){body.innerHTML=zoneDetail(Z[sel]);addWx(Z[sel].h);document.getElementById('back').onclick=()=>{sel=null;restyle();render();map.flyToBounds(TX,{duration:.6})};return}
  renderList()}
+function addWx(ll){if(!ll)return;const k=body.querySelector('.kpis');const d=document.createElement('div');d.className='wx';d.dataset.ll=ll[0]+','+ll[1];if(k)k.after(d);else body.appendChild(d);setTimeout(()=>WX.fill(),0)}
 const top=()=>{body.scrollTop=0;sheetUp('half')};
 body.addEventListener('click',e=>{if(mode==='f')return;const b=e.target.closest('.zone');if(b)show(b.dataset.k);const a=e.target.closest('[data-cty]');if(a){e.preventDefault();showCounty(a.dataset.cty);map.flyToBounds(cpoly[a.dataset.cty].getBounds(),{maxZoom:9,duration:.6})}});
 function show(k,fly=true){if(mode!=='x')setMode('x',true);sel=k;selC=null;restyle();render();top();if(fly)map.flyToBounds(lay[k].getBounds(),{padding:[30,30],duration:.6,maxZoom:8})}
@@ -605,10 +616,10 @@ new LocC().addTo(map);
 const MeaC=L.Control.extend({options:{position:'topleft'},onAdd(){const d=L.DomUtil.create('div','leaflet-bar');d.innerHTML='<a href="#" role="button" title="Medir distancia y superficie" aria-label="Medir" style="font-size:15px;line-height:30px">📏</a>';L.DomEvent.disableClickPropagation(d);d.firstChild.onclick=e=>{e.preventDefault();if(drawing)endDraw();else startDraw('m')};return d}});
 new MeaC().addTo(map);
 // ---------- guardado: este dispositivo + tu cuenta ----------
-function put(id){S.pa[id]=1;save();flush();drawLayers()}
-function putN(id){S.pn[id]=1;save();flush()}
-function delA(id){for(const n of notesOf(id)){delete S.n[n.id];delete S.pn[n.id];S.del.push('n:'+n.id)}delete S.a[id];delete S.pa[id];S.del.push('a:'+id);save();flush();drawLayers()}
-function delN(id){delete S.n[id];delete S.pn[id];S.del.push('n:'+id);save();flush()}
+function put(id){S.pa[id]=1;if(S.a[id])S.a[id].u=Date.now();save();flush();drawLayers();dirty('a:'+id)}
+function putN(id){S.pn[id]=1;if(S.n[id])S.n[id].u=Date.now();save();flush();dirty('n:'+id)}
+function delA(id){for(const k of tasksOf(id))delT(k.id);for(const n of notesOf(id)){for(const p of n.p||[])phDel(p);delete S.n[n.id];delete S.pn[n.id];S.del.push('n:'+n.id);dirty('n:'+n.id)}dirty('a:'+id);delete S.a[id];delete S.pa[id];S.del.push('a:'+id);save();flush();drawLayers()}
+function delN(id){for(const p of (S.n[id]&&S.n[id].p)||[])phDel(p);dirty('n:'+id);delete S.n[id];delete S.pn[id];S.del.push('n:'+id);save();flush()}
 const PA=()=>'data/users/'+me,PN=()=>'data/users/'+me+'/lists/notes',colA=()=>db.collection(PA()),colN=()=>db.collection(PN()),dA=id=>db.doc(PA()+'/'+id),dN=id=>db.doc(PN()+'/'+id);
 let busy=false;
 async function flush(){if(!db||!me||busy)return;busy=true;let err=false;
@@ -617,8 +628,8 @@ async function flush(){if(!db||!me||busy)return;busy=true;let err=false;
   const keep=[];for(const k of S.del){const[t,id]=k.split(':');try{await(t==='a'?dA(id):dN(id)).delete()}catch(e){err=true;keep.push(k)}}S.del=keep}
  finally{busy=false;save();setSync(err?'pend':'ok')}}
 function setSync(s){sync=s;const el=document.getElementById('fsync');if(el)el.textContent=syncTxt()}
-const syncTxt=()=>{const p=Object.keys(S.pa).length+Object.keys(S.pn).length+S.del.length;
- return sync==='ok'&&!p?'Guardado en tu cuenta: lo ves en cualquier dispositivo.':db?'Guardado en este dispositivo; '+(p?p+' cambio(s) se suben':'se sincroniza')+' al tener señal.':'Guardado en este dispositivo.'};
+const syncTxt=()=>{if(shOn()){const q=Object.keys(S.dirty).length;return shMsg&&!q?shMsg:'Google Sheets conectado'+(q?' · '+q+' cambio(s) por subir':'')}const p=Object.keys(S.pa).length+Object.keys(S.pn).length+S.del.length;
+ return sync==='ok'&&!p?'Guardado en tu cuenta: lo ves en cualquier dispositivo.':db?'Guardado en este dispositivo; '+(p?p+' cambio(s) se suben':'se sincroniza')+' al tener señal.':'Guardado en este dispositivo. Conéctalo a Google Sheets en la pestaña Sincronizar para verlo en otros dispositivos.'};
 function merge(kind,snap){if(!snap||snap.metadata&&snap.metadata.fromCache)return;
  const seen=new Set();for(const d of snap.docs){let v=d.data();if(!v)continue;v=Object.assign({},v);const id=v.id||d.id;seen.add(id);
   if(kind==='a'){if(S.pa[id]||S.del.includes('a:'+id))continue;try{v.g=typeof v.g==='string'?JSON.parse(v.g):v.g;v.z=typeof v.z==='string'?JSON.parse(v.z):(v.z||[])}catch(e){continue}S.a[id]=v}
@@ -637,7 +648,8 @@ function csv(){const H=['Tipo de registro','Nombre','Cliente/Prospecto','Estatus
  for(const a of Object.values(S.a)){const c=cen(a.g),base=[a.n,a.r||'Prospecto',a.ac||'Activo',a.ty,a.s,a.f,a.c,a.p];
   R.push(['Registro',...base,a.g.length>2?Math.round(acres(a.g)):'',c[0].toFixed(6),c[1].toFixed(6),'','','','','','','','']);
   for(const z of a.z||[])R.push(['Zona de cultivo',...base,Math.round(acres(z.g)),cen(z.g)[0].toFixed(6),cen(z.g)[1].toFixed(6),z.c,z.v,z.sd,z.hd,'','',z.x,'']);
-  for(const n of notesOf(a.id).reverse()){const z=(a.z||[]).find(z=>z.id===n.z);R.push(['Bitácora',...base,'',c[0].toFixed(6),c[1].toFixed(6),z?z.c:'','','','',new Date(n.t).toLocaleString('es-MX'),n.k,n.x,n.f])}}
+  for(const n of notesOf(a.id).reverse()){const z=(a.z||[]).find(z=>z.id===n.z);R.push(['Bitácora',...base,'',c[0].toFixed(6),c[1].toFixed(6),z?z.c:'','','','',new Date(n.t).toLocaleString('es-MX'),n.k,n.x+(n.m?' · Monto '+n.m:''),n.f])}
+  for(const k of tasksOf(a.id)){const z=(a.z||[]).find(z=>z.id===k.z);R.push(['Labor',...base,'',c[0].toFixed(6),c[1].toFixed(6),z?z.c:'','','','',k.d||'',k.k+(k.h?' (hecha '+k.h+')':' (pendiente)'),k.x,''])}}
  return'\ufeff'+R.map(r=>r.map(csvq).join(',')).join('\r\n')}
 const xq=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 const kc=g=>g.concat([g[0]]).map(p=>p[1]+','+p[0]+',0').join(' ');
@@ -648,16 +660,16 @@ function kml(){let k='<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http:/
   for(const z of a.z||[])k+='<Placemark><name>'+xq(z.c||'Zona')+(z.v?' · '+xq(z.v):'')+'</name><description>'+xq([z.sd&&'Siembra '+z.sd,z.hd&&'Cosecha '+z.hd,z.x].filter(Boolean).join(' · '))+'</description><styleUrl>#z</styleUrl><Polygon><outerBoundaryIs><LinearRing><coordinates>'+kc(z.g)+'</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>';
   k+='</Folder>'}
  return k+'</Document></kml>'}
-async function dl(kind,btn){const d=new Date().toISOString().slice(0,10),fn=kind==='csv'?'clientes-y-bitacora-'+d+'.csv':kind==='json'?'respaldo-completo-'+d+'.json':'clientes-y-areas-'+d+'.kml',data=kind==='csv'?csv():kind==='json'?JSON.stringify({v:1,a:S.a,n:S.n}):kml(),old=btn.textContent;
+async function dl(kind,btn){const d=new Date().toISOString().slice(0,10),fn=kind==='csv'?'clientes-y-bitacora-'+d+'.csv':kind==='json'?'respaldo-completo-'+d+'.json':'clientes-y-areas-'+d+'.kml',data=kind==='csv'?csv():kind==='json'?JSON.stringify({v:2,a:S.a,n:S.n,t:S.t}):kml(),old=btn.textContent;
  try{const D=window.claude&&claude.use?await claude.use('downloads'):null;if(D){await D.save({filename:fn,data});btn.textContent='Listo';setTimeout(()=>btn.textContent=old,2500);return}}catch(e){btn.textContent='No se descargó';setTimeout(()=>btn.textContent=old,2500);return}
  const u=URL.createObjectURL(new Blob([data],{type:kind==='csv'?'text/csv':'application/vnd.google-earth.kml+xml'}));const a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
 // ---------- panel ----------
 function open(id){selA=id;setMode('f');const a=S.a[id];if(a&&!drawing&&!map.getBounds().contains(L.latLngBounds(a.g)))map.flyToBounds(a.g,{padding:[40,40],duration:.5,maxZoom:16})}
 const cropList=()=>{const s=new Set();for(const z of Object.values(Z))for(const r of z.rows||[])if(!r.f)s.add(strip(r.n).replace(/^\*/,''));for(const k of VEGK)s.add(k);return[...s].sort((a,b)=>a.localeCompare(b,'es'))};
 function listHTML(){const A=Object.values(S.a).filter(a=>!FL||(FL.startsWith('t:')?a.ty===FL.slice(2):FL==='Activo'||FL==='Inactivo'?(a.ac||'Activo')===FL:(a.r||'Prospecto')===FL)).map(a=>{const ns=notesOf(a.id);return{a,ns,last:ns[0]?.t||a.u,nx:nextOf(a.id)}}).sort((x,y)=>y.last-x.last);const now=new Date().toISOString().slice(0,10);
- return`<div class="fhead"><button class="btn big" id="newA">+ Delimitar área agrícola</button><div class="pb"><button class="btn g" data-new="Cliente">+ Agregar cliente</button><button class="btn g" data-new="Prospecto">+ Agregar prospecto</button></div>${Object.keys(S.a).length?`<div class="ff" style="padding:8px 12px"><label>Mostrar<select id="fflt">${[['','Todos'],['Cliente','Clientes'],['Prospecto','Prospectos'],['Activo','Activos'],['Inactivo','Inactivos'],...CT.map(t=>['t:'+t,t])].map(([v,t])=>`<option value="${esc(v)}"${v===FL?' selected':''}>${esc(t)}</option>`).join('')}</select></label></div>`:''}<p class="pm" id="fsync">${syncTxt()}</p>${Object.keys(S.a).length?'<div class="pb"><button class="btn g" data-dl="csv">Descargar respaldo Excel</button><button class="btn g" data-dl="kml">Descargar para Google Earth</button><button class="btn g" data-dl="json">Respaldo completo</button></div>':''}<div class="pb"><label class="btn g" style="cursor:pointer">Restaurar respaldo<input type="file" id="fimp" accept=".json,application/json" hidden></label></div></div>
+ return`<div class="fhead"><button class="btn big" id="newA">+ Delimitar área agrícola</button><div class="pb"><button class="btn g" data-new="Cliente">+ Agregar cliente</button><button class="btn g" data-new="Prospecto">+ Agregar prospecto</button></div>${Object.keys(S.a).length?`<div class="ff" style="padding:8px 12px"><label>Mostrar<select id="fflt">${[['','Todos'],['Cliente','Clientes'],['Prospecto','Prospectos'],['Activo','Activos'],['Inactivo','Inactivos'],...CT.map(t=>['t:'+t,t])].map(([v,t])=>`<option value="${esc(v)}"${v===FL?' selected':''}>${esc(t)}</option>`).join('')}</select></label></div>`:''}</div>
  ${A.length?'':`<div class="empty"><b>Aún no tienes áreas.</b><p>Acércate en el mapa a la agrícola que visitaste, toca <b>Delimitar nueva área</b> y marca su contorno punto por punto (o camina el borde con <b>Punto en mi ubicación</b>). Dentro del área puedes marcar zonas de cultivo y llevar tu bitácora de visitas.</p></div>`}
- ${A.map(({a,ns,last,nx})=>`<button class="zone fa" data-a="${a.id}"><span class="sq" style="background:${col(a)}"></span><span><b>${esc(a.n||'Sin nombre')}</b> ${rtag(a)}<small>${esc([a.ty,a.s,a.f,(a.z||[]).map(z=>z.c).filter(Boolean).join(', ')].filter(Boolean).join(' · ')||'Sin datos aún')}</small><small>${ns.length} nota${ns.length===1?'':'s'} · última ${fdt(last)}${nx?` · <span class="${nx<now?'late':'nxt'}">seguimiento ${fdt(nx+'T12:00')}</span>`:''}</small></span><span class="d">${a.g.length>2?na(aNum(acres(a.g))):'—'}<small>${a.g.length>2?aU()+' · ':''}${big(hav(O.ll,cen(a.g)))}</small></span></button>`).join('')}`}
+ ${A.map(({a,ns,last,nx})=>`<button class="zone fa" data-a="${a.id}"><span class="sq" style="background:${col(a)}"></span><span><b>${esc(a.n||'Sin nombre')}</b> ${rtag(a)}<small>${esc([a.ty,a.s,a.f,(a.z||[]).map(z=>z.c).filter(Boolean).join(', ')].filter(Boolean).join(' · ')||'Sin datos aún')}</small><small>${ns.length} nota${ns.length===1?'':'s'} · última ${fdt(last)}${nx?` · <span class="${nx<now?'late':'nxt'}">seguimiento ${fdt(nx+'T12:00')}</span>`:''}</small></span><span class="d">${a.g.length>2?na(aNum(acres(a.g))):'—'}<small>${a.g.length>2?aU()+' · ':''}${big(hav(O.ll,cen(a.g)))}</small></span></button>`).join('')}<h3 style="margin-top:28px">Respaldos</h3><p class="pm" id="fsync">${syncTxt()}</p>${Object.keys(S.a).length?'<div class="pb"><button class="btn g" data-dl="csv">Descargar respaldo Excel</button><button class="btn g" data-dl="kml">Descargar para Google Earth</button><button class="btn g" data-dl="json">Respaldo completo</button></div>':''}<div class="pb"><label class="btn g" style="cursor:pointer">Restaurar respaldo<input type="file" id="fimp" accept=".json,application/json" hidden></label></div>`}
 function areaHTML(a){const ns=notesOf(a.id),c=cen(a.g),ll=c[0].toFixed(6)+','+c[1].toFixed(6),za=(a.z||[]).reduce((s,z)=>s+acres(z.g),0);
  const crops=cropList();
  return`<button class="back" id="fback">‹ Clientes y áreas</button>
@@ -673,6 +685,7 @@ function areaHTML(a){const ns=notesOf(a.id),c=cen(a.g),ll=c[0].toFixed(6)+','+c[
   <label>Etapa de venta<select name="s">${ST.map(s=>`<option${s===a.s?' selected':''}>${s}</option>`).join('')}</select></label>
   <div class="pb"><button class="btn" type="submit">Guardar datos</button>${a.n?'<button class="btn g" type="button" id="fAx">Cerrar</button>':''}</div></form>
  ${editA?'':`<div class="fdat">${a.c?`<p><b>Contacto:</b> ${esc(a.c)}</p>`:''}${a.p?`<p><b>Tel.:</b> <a href="tel:${esc(a.p.replace(/[^\d+]/g,''))}">${esc(a.p)}</a></p>`:''}<div class="pb"><button class="btn g" id="fAe">Editar datos</button><button class="btn g" id="fAr">${a.g.length>2?'Redibujar contorno':'Delimitar su área agrícola'}</button></div></div>`}
+ <div class="wx" data-ll="${ll}"></div>
  <h3>Zonas de cultivo</h3>
  ${(a.z||[]).map(z=>zoneForm===z.id?`<form class="ff zf" data-z="${z.id}"><label>Cultivo<input name="c" list="crl" value="${esc(z.c)}" placeholder="Ej. Cebolla" autocomplete="off" required></label><label>Variedad o híbrido<input name="v" value="${esc(z.v)}" autocomplete="off"></label>
    <div class="two"><label>Siembra<input name="sd" type="date" value="${esc(z.sd)}"></label><label>Cosecha estimada<input name="hd" type="date" value="${esc(z.hd)}"></label></div>
@@ -681,19 +694,22 @@ function areaHTML(a){const ns=notesOf(a.id),c=cen(a.g),ll=c[0].toFixed(6)+','+c[
   :`<div class="co fz${selZ===z.id?' on':''}" data-zs="${z.id}"><span class="sq" style="background:${zcol(z.c)};display:inline-block;vertical-align:-2px;margin-right:8px"></span><b>${esc(z.c||'Zona sin cultivo')}</b>${z.v?' · '+esc(z.v):''} <small>${fmA(acres(z.g))}${z.sd?' · siembra '+fdt(z.sd+'T12:00'):''}${z.hd?' · cosecha '+fdt(z.hd+'T12:00'):''}</small>${z.x?`<small>${esc(z.x)}</small>`:''}<div class="pb"><button class="btn g" data-zed="${z.id}">Editar</button></div></div>`).join('')}
  <datalist id="crl">${crops.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
  <div class="pb"><button class="btn" id="newZ">+ Marcar zona de cultivo</button></div>
+ ${laborHTML(a)}
+ ${calcHTML(a)}
  <h3>Bitácora</h3>
  <form class="ff" id="fN"><div class="two"><label>Tipo<select name="k">${TY.map(t=>`<option>${t}</option>`).join('')}</select></label><label>Fecha<input name="t" type="datetime-local" value="${today()}"></label></div>
   ${(a.z||[]).length?`<label>Zona<select name="z"><option value="">Toda el área</option>${a.z.map(z=>`<option value="${z.id}"${selZ===z.id?' selected':''}>${esc(z.c||'Zona')}${z.v?' · '+esc(z.v):''}</option>`).join('')}</select></label>`:''}
-  <label>Nota<textarea name="x" rows="4" placeholder="Qué viste, con quién hablaste, qué necesita, acuerdos…" required></textarea></label>
-  <label>Próximo seguimiento (opcional)<input name="f" type="date"></label>
+  <label>Nota<textarea name="x" rows="4" placeholder="Qué viste, con quién hablaste, qué necesita, acuerdos…"></textarea></label>
+  <div class="two"><label>Próximo seguimiento (opcional)<input name="f" type="date"></label><label>Monto USD (cotización o pedido)<input name="m" type="number" inputmode="decimal" step="any" min="0"></label></div>
+  <label class="btn g phl" style="cursor:pointer;justify-self:start">📷 Agregar fotos<input name="ph" type="file" accept="image/*" multiple hidden></label><div id="phprev" class="phs"></div>
   <div class="pb"><button class="btn" type="submit">Guardar en bitácora</button></div></form>
- <div class="log">${ns.length?ns.map(n=>{const z=(a.z||[]).find(z=>z.id===n.z);return`<div class="le"><div class="lh"><span class="lt">${esc(n.k)}</span>${z?`<span class="stg">${esc(z.c||'Zona')}</span>`:''}<time>${fdtt(n.t)}</time></div><p>${esc(n.x).replace(/\n/g,'<br>')}</p>${n.f?`<small>Seguimiento: ${fdt(n.f+'T12:00')}</small>`:''}<button class="lnk" data-ndel="${n.id}">${confirmDel==='n'+n.id?'Toca otra vez para borrar':'Borrar'}</button></div>`}).join(''):'<p class="pm">Sin notas todavía.</p>'}</div>
+ <div class="log">${ns.length?ns.map(n=>{const z=(a.z||[]).find(z=>z.id===n.z);return`<div class="le"><div class="lh"><span class="lt">${esc(n.k)}</span>${z?`<span class="stg">${esc(z.c||'Zona')}</span>`:''}<time>${fdtt(n.t)}</time></div><p>${esc(n.x).replace(/\n/g,'<br>')}</p>${n.m?`<small><b>Monto: ${money(n.m)}</b></small>`:''}${(n.p||[]).length?`<div class="phs">${n.p.map(id=>`<img data-ph="${id}" data-n="${n.id}" alt="Foto">`).join('')}</div>`:''}${n.f?`<small>Seguimiento: ${fdt(n.f+'T12:00')}</small>`:''}<button class="lnk" data-ndel="${n.id}">${confirmDel==='n'+n.id?'Toca otra vez para borrar':'Borrar'}</button></div>`}).join(''):'<p class="pm">Sin notas todavía.</p>'}</div>
  <p class="pm" id="fsync" style="margin-top:20px">${syncTxt()}</p>
  <div class="pb" style="margin-top:24px"><button class="btn g dang" id="fdel">${confirmDel==='a'+a.id?'Toca otra vez para borrar el registro y su bitácora':'Borrar registro'}</button></div>`}
-function renderF(){const a=selA&&S.a[selA];body.innerHTML=a?areaHTML(a):listHTML();bindP()}
+function renderF(){const a=selA&&S.a[selA];if(a||FV!=='route')RT.clearLayers();body.innerHTML=a?areaHTML(a):tabsHTML()+(FV==='tasks'?tasksHTML():FV==='route'?routeHTML():FV==='dash'?dashHTML():FV==='sync'?syncHTML():listHTML());bindP();bindCalc();bindLabor();bindSync();fillPhotos();WX.fill()}
 function bindP(){const $=id=>document.getElementById(id);
  $('newA')&&($('newA').onclick=()=>startDraw('a'));
- $('fimp')&&($('fimp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());let k=0;for(const[id,a]of Object.entries(j.a||{}))if(a&&Array.isArray(a.g)&&!S.a[id]){S.a[id]=a;S.pa[id]=1;k++}for(const[id,n]of Object.entries(j.n||{}))if(n&&!S.n[id]){S.n[id]=n;S.pn[id]=1}save();flush();drawLayers();setMode('f');const el=document.getElementById('fsync');if(el)el.textContent=k+' registro(s) restaurados.'}catch(x){const el=document.getElementById('fsync');if(el)el.textContent='Ese archivo no es un respaldo válido.'}});
+ $('fimp')&&($('fimp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());let k=0;for(const[id,a]of Object.entries(j.a||{}))if(a&&Array.isArray(a.g)&&!S.a[id]){S.a[id]=a;S.pa[id]=1;k++}for(const[id,n]of Object.entries(j.n||{}))if(n&&!S.n[id]){S.n[id]=n;S.pn[id]=1;S.dirty['n:'+id]=Date.now()}for(const[id,x]of Object.entries(j.t||{}))if(x&&!S.t[id]){S.t[id]=x;S.dirty['t:'+id]=Date.now()}for(const id of Object.keys(j.a||{}))if(S.a[id])S.dirty['a:'+id]=Date.now();shSched();save();flush();drawLayers();setMode('f');const el=document.getElementById('fsync');if(el)el.textContent=k+' registro(s) restaurados.'}catch(x){const el=document.getElementById('fsync');if(el)el.textContent='Ese archivo no es un respaldo válido.'}});
  for(const b of body.querySelectorAll('[data-dl]'))b.onclick=()=>dl(b.dataset.dl,b);
  for(const b of body.querySelectorAll('[data-new]'))b.onclick=()=>startDraw('p',null,b.dataset.new);
  $('fflt')&&($('fflt').onchange=e=>{FL=e.target.value;renderF()});
@@ -705,17 +721,280 @@ function bindP(){const $=id=>document.getElementById(id);
  $('fdel')&&($('fdel').onclick=()=>{if(confirmDel==='a'+selA){delA(selA);selA=null;confirmDel=null}else confirmDel='a'+selA;renderF()});
  const fa=$('fA');if(fa)fa.onsubmit=e=>{e.preventDefault();const a=S.a[selA],d=new FormData(fa);for(const k of['n','f','c','p','s','r','ac','ty'])a[k]=String(d.get(k)||'').trim();a.u=Date.now();editA=false;put(a.id);renderF()};
  for(const f of body.querySelectorAll('form.zf'))f.onsubmit=e=>{e.preventDefault();const a=S.a[selA],z=a.z.find(z=>z.id===f.dataset.z),d=new FormData(f);for(const k of['c','v','sd','hd','x'])z[k]=String(d.get(k)||'').trim();a.u=Date.now();zoneForm=null;put(a.id);renderF()};
- const fn=$('fN');if(fn)fn.onsubmit=e=>{e.preventDefault();const d=new FormData(fn),x=String(d.get('x')||'').trim();if(!x)return;const id=uid(),t=d.get('t')?new Date(d.get('t')).getTime():Date.now();
-  S.n[id]={id,a:selA,t:isFinite(t)?t:Date.now(),k:String(d.get('k')),z:String(d.get('z')||''),x,f:String(d.get('f')||'')};const a=S.a[selA];a.u=Date.now();put(a.id);putN(id);renderF()}}
+ const fn=$('fN');if(fn)fn.onsubmit=e=>{e.preventDefault();const d=new FormData(fn),x=String(d.get('x')||'').trim()||(fn.ph&&fn.ph.files.length?'Fotos':'');if(!x)return;const id=uid(),t=d.get('t')?new Date(d.get('t')).getTime():Date.now();
+  const fl=[...(fn.ph&&fn.ph.files||[])],pids=[];const btn=fn.querySelector('[type=submit]');if(fl.length){btn.disabled=true;btn.textContent='Guardando fotos…'}
+  (async()=>{for(const f of fl){try{const b=await shrink(f),pid=uid();await phPut(pid,b);pids.push(pid)}catch(e){}}
+  S.n[id]={id,a:selA,t:isFinite(t)?t:Date.now(),u:Date.now(),k:String(d.get('k')),z:String(d.get('z')||''),x,f:String(d.get('f')||''),m:+d.get('m')||0,p:pids};const a=S.a[selA];if(S.n[id].k==='Pedido'&&a.s!=='Compra'){a.s='Compra';a.r='Cliente'}a.u=Date.now();put(a.id);putN(id);renderF()})()};
+  if(fn&&fn.ph)fn.ph.onchange=()=>{const pv=document.getElementById('phprev');pv.innerHTML='';for(const f of fn.ph.files){const im=document.createElement('img');im.src=URL.createObjectURL(f);pv.appendChild(im)}}}
 body.addEventListener('click',e=>{if(mode!=='f')return;const t=e.target;
+ const fv=t.closest('[data-fv]');if(fv){setFV(fv.dataset.fv);return}
+ const im=t.closest('img[data-ph]');if(im&&im.src){phOv.querySelector('img').src=im.src;phOv.hidden=false;return}
+ const td=t.closest('[data-tdone]');if(td){const k=S.t[td.dataset.tdone];k.h=ymd();putT(k.id);return}
+ const tu=t.closest('[data-tundo]');if(tu){const k=S.t[tu.dataset.tundo];k.h='';putT(k.id);return}
+ const tx=t.closest('[data-tdel]');if(tx){const id=tx.dataset.tdel;if(confirmDel==='t'+id){delT(id);confirmDel=null}else confirmDel='t'+id;renderF();return}
+ const ra=t.closest('[data-radd]');if(ra){RS.add(ra.dataset.radd);renderF();return}
+ const rx=t.closest('[data-rx]');if(rx){RS.delete(rx.dataset.rx);renderF();return}
+ if(t.closest('#rGps')){if(rStart){rStart=null;renderF()}else{t.textContent='Buscando GPS…';locate(ll=>{rStart=ll;renderF()},m=>{t.textContent=m||'GPS no disponible'})}return}
+ if(t.closest('#frostGo')){frostRun();return}
  const fa=t.closest('.fa');if(fa){open(fa.dataset.a);return}
  const ze=t.closest('[data-zed]');if(ze){zoneForm=ze.dataset.zed;selZ=zoneForm;drawLayers();renderF();return}
  const zd=t.closest('[data-zdel]');if(zd){const id=zd.dataset.zdel;if(confirmDel==='z'+id){const a=S.a[selA];a.z=a.z.filter(z=>z.id!==id);a.u=Date.now();confirmDel=null;zoneForm=null;put(a.id)}else confirmDel='z'+id;renderF();return}
  const nd=t.closest('[data-ndel]');if(nd){const id=nd.dataset.ndel;if(confirmDel==='n'+id){delN(id);confirmDel=null}else confirmDel='n'+id;renderF();return}
  const zs=t.closest('[data-zs]');if(zs&&!t.closest('button')){selZ=zs.dataset.zs;drawLayers();const a=S.a[selA],z=a.z.find(z=>z.id===selZ);if(z)map.flyToBounds(z.g,{padding:[60,60],maxZoom:17,duration:.5});renderF()}});
+// ================= labores, fotos, calculadora, tablero, ruta, sincronización =================
+S.t=S.t||{};S.dirty=S.dirty||{};S.since=S.since||0;
+const LB=['Siembra','Trasplante','Riego','Fertilización','Aplicación (plaga o enfermedad)','Control de malezas','Monitoreo de plagas','Muestreo de suelo o agua','Poda o tutoreo','Cosecha','Entrega de semilla','Visita técnica','Otra'];
+const ymd=d=>{d=d?new Date(d):new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const tasksOf=id=>Object.values(S.t).filter(t=>t.a===id);
+const pendOf=id=>tasksOf(id).filter(t=>!t.h).sort((x,y)=>(x.d||'9').localeCompare(y.d||'9'));
+const doneOf=id=>tasksOf(id).filter(t=>t.h).sort((x,y)=>y.h.localeCompare(x.h));
+const money=v=>'$'+Number(v||0).toLocaleString('es-MX',{maximumFractionDigits:0});
+function dirty(k){S.dirty[k]=Date.now();save();shSched()}
+function putT(id){const t=S.t[id];if(t)t.u=Date.now();dirty('t:'+id);renderF()}
+function delT(id){delete S.t[id];dirty('t:'+id)}
+let FV='list';try{FV=localStorage.getItem('agtx-fv')||'list'}catch(e){}
+const setFV=v=>{FV=v;try{localStorage.setItem('agtx-fv',v)}catch(e){}if(v!=='route')RT.clearLayers();renderF()};
+const RT=L.layerGroup().addTo(map);
+
+// ---------- fotos (IndexedDB en el dispositivo; copia en Google Drive si hay sincronización) ----------
+let idb=null;const IDB=()=>idb||(idb=new Promise((ok,no)=>{const r=indexedDB.open('agtx-fotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('ph');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
+const phPut=async(id,blob)=>{const d=await IDB();return new Promise((ok,no)=>{const tx=d.transaction('ph','readwrite');tx.objectStore('ph').put(blob,id);tx.oncomplete=ok;tx.onerror=()=>no(tx.error)})};
+const phGet=async id=>{const d=await IDB();return new Promise(ok=>{const r=d.transaction('ph').objectStore('ph').get(id);r.onsuccess=()=>ok(r.result||null);r.onerror=()=>ok(null)})};
+const phDel=async id=>{try{const d=await IDB();d.transaction('ph','readwrite').objectStore('ph').delete(id)}catch(e){}};
+function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(),'image/jpeg',.72)};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
+const PURL={};
+async function phURL(id,n){if(PURL[id])return PURL[id];let b=await phGet(id);
+ if(!b&&n&&n.pr&&n.pr[id]&&shOn()){try{const r=await shCall({op:'getphoto',fid:n.pr[id]});if(r.ok&&r.b64){b=new Blob([Uint8Array.from(atob(r.b64),c=>c.charCodeAt(0))],{type:'image/jpeg'});await phPut(id,b)}}catch(e){}}
+ if(!b)return null;return PURL[id]=URL.createObjectURL(b)}
+function fillPhotos(){for(const im of body.querySelectorAll('img[data-ph]:not([src])')){const n=S.n[im.dataset.n];phURL(im.dataset.ph,n).then(u=>{if(u)im.src=u;else im.replaceWith(Object.assign(document.createElement('span'),{className:'phx',textContent:'Foto en otro dispositivo'}))})}}
+const phOv=document.createElement('div');phOv.id='phov';phOv.hidden=true;phOv.innerHTML='<img alt=""><button aria-label="Cerrar">✕</button>';document.body.appendChild(phOv);phOv.onclick=()=>{phOv.hidden=true};
+async function upPhotos(){if(!shOn())return;for(const n of Object.values(S.n))for(const id of n.p||[]){if(n.pr&&n.pr[id])continue;const b=await phGet(id);if(!b)continue;
+ const b64=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.readAsDataURL(b)});
+ try{const r=await shCall({op:'photo',id,b64});if(r.ok&&r.fid){n.pr=Object.assign({},n.pr,{[id]:r.fid});n.u=Date.now();dirty('n:'+n.id)}}catch(e){return}}}
+
+// ---------- calculadora de semilla ----------
+// Valores de referencia por acre (ajustables); u = semillas por bolsa o sobre
+const SEED={'Cebolla (siembra directa)':{d:300000,u:250000},'Tomate (trasplante)':{d:5000,u:1000},'Chile jalapeño (trasplante)':{d:15000,u:1000},'Chile morrón (trasplante)':{d:14000,u:1000},'Sandía':{d:2500,u:1000},'Melón':{d:4000,u:1000},'Calabaza':{d:4000,u:1000},'Pepino':{d:20000,u:1000},'Repollo (trasplante)':{d:18000,u:5000},'Brócoli (trasplante)':{d:30000,u:5000},'Zanahoria':{d:1000000,u:1000000},'Espinaca':{d:1500000,u:1000000},'Elote dulce':{d:28000,u:5000},'Otro':{d:10000,u:1000}};
+let CS={};try{CS=JSON.parse(localStorage.getItem('agtx-seed')||'{}')}catch(e){}
+const csGet=c=>Object.assign({e:10,pr:0},SEED[c]||SEED.Otro,CS[c]||{});
+let calc={c:'Cebolla (siembra directa)',ar:null};
+function calcHTML(a){const c=calc.c,v=csGet(c),zA=selZ&&(a.z||[]).find(z=>z.id===selZ),baseAc=calc.ar!=null?calc.ar:zA?acres(zA.g):a.g.length>2?acres(a.g):0;
+ const ar=+aNum(baseAc).toFixed(2),dens=AU==='ha'?Math.round(v.d/0.404686):v.d;
+ return`<details class="ff calc" id="calcd"${calc.open?' open':''}><summary><b>Calculadora de semilla</b> <small>área × densidad = bolsas y precio</small></summary>
+ <form id="fC"><label>Cultivo<select name="c">${Object.keys(SEED).map(k=>`<option${k===c?' selected':''}>${esc(k)}</option>`).join('')}</select></label>
+ <div class="two"><label>Superficie (${aU()})<input name="ar" type="number" inputmode="decimal" step="any" min="0" value="${ar||''}"></label><label>Semillas o plantas por ${AU==='ha'?'hectárea':'acre'}<input name="d" type="number" inputmode="numeric" min="0" value="${dens}"></label></div>
+ <div class="two"><label>Semillas por bolsa o sobre<input name="u" type="number" inputmode="numeric" min="1" value="${v.u}"></label><label>Precio por bolsa (USD)<input name="pr" type="number" inputmode="decimal" step="any" min="0" value="${v.pr||''}"></label></div>
+ <label>Extra por germinación y merma (%)<input name="e" type="number" inputmode="numeric" min="0" max="100" value="${v.e}"></label>
+ <div id="cres"></div>
+ <p class="pm">${zA?'Usa la superficie de la zona seleccionada ('+esc(zA.c||'zona')+'). ':''}Las densidades son de referencia: ajústalas a tu catálogo; la app recuerda tus valores por cultivo.</p>
+ <div class="pb"><button class="btn" type="button" id="cSave">Guardar como cotización en la bitácora</button></div></form></details>`}
+function calcRun(){const f=document.getElementById('fC');if(!f)return null;const d=new FormData(f),c=String(d.get('c')),ar=+d.get('ar')||0,dens=+d.get('d')||0,u=Math.max(1,+d.get('u')||1),pr=+d.get('pr')||0,e=+d.get('e')||0;
+ const seeds=Math.ceil(ar*dens*(1+e/100)-1e-6),bags=Math.ceil(seeds/u),tot=bags*pr;
+ const el=document.getElementById('cres');if(el)el.innerHTML=`<div class="kpis"><div class="kpi"><b>${bags.toLocaleString('es-MX')}</b><span>bolsas o sobres (${seeds.toLocaleString('es-MX')} semillas)</span></div><div class="kpi"><b>${pr?money(tot):'—'}</b><span>${pr&&ar?money(tot/ar)+' por '+(AU==='ha'?'ha':'acre'):'pon el precio por bolsa'}</span></div></div>`;
+ return{c,ar,dens,u,pr,e,seeds,bags,tot}}
+function bindCalc(){const f=document.getElementById('fC');if(!f)return;const dd=document.getElementById('calcd');dd.ontoggle=()=>{calc.open=dd.open};
+ f.oninput=e=>{const n=e.target.name;if(n==='c'){calc.c=e.target.value;calc.ar=f.ar.value===''?null:(AU==='ha'?+f.ar.value/0.404686:+f.ar.value);renderF();return}
+  if(n==='ar')calc.ar=f.ar.value===''?null:(AU==='ha'?+f.ar.value/0.404686:+f.ar.value);
+  if(['d','u','pr','e'].includes(n)){const c=calc.c,o=CS[c]||{};const v=+e.target.value||0;o[n]=n==='d'&&AU==='ha'?Math.round(v*0.404686):v;CS[c]=o;try{localStorage.setItem('agtx-seed',JSON.stringify(CS))}catch(x){}}
+  calcRun()};
+ calcRun();
+ document.getElementById('cSave').onclick=()=>{const r=calcRun();if(!r||!r.bags)return;const id=uid();
+  S.n[id]={id,a:selA,t:Date.now(),u:Date.now(),k:'Cotización',z:selZ||'',m:r.tot||0,x:`${r.c}: ${r.ar} ${aU()} × ${r.dens.toLocaleString('es-MX')} por ${AU==='ha'?'ha':'acre'} + ${r.e}% = ${r.seeds.toLocaleString('es-MX')} semillas → ${r.bags} bolsas de ${r.u.toLocaleString('es-MX')}${r.pr?' a '+money(r.pr)+' = '+money(r.tot):''}`,f:''};
+  const a=S.a[selA];if(a.s==='Primer contacto'||a.s==='En seguimiento'||a.s==='Ensayo de semilla')a.s='Cotización enviada';a.u=Date.now();put(a.id);putN(id);renderF()}}
+
+// ---------- labores (por cliente) ----------
+function laborHTML(a){const P=pendOf(a.id),D=doneOf(a.id),now=ymd();const zn=id=>{const z=(a.z||[]).find(z=>z.id===id);return z?`<span class="stg">${esc(z.c||'Zona')}</span>`:''};
+ return`<h3>Labores de cultivo</h3>
+ <form class="ff" id="fT"><div class="two"><label>Labor<select name="k">${LB.map(t=>`<option>${t}</option>`).join('')}</select></label><label>Fecha<input name="d" type="date" value="${now}"></label></div>
+  ${(a.z||[]).length?`<label>Zona<select name="z"><option value="">Toda el área</option>${a.z.map(z=>`<option value="${z.id}"${selZ===z.id?' selected':''}>${esc(z.c||'Zona')}${z.v?' · '+esc(z.v):''}</option>`).join('')}</select></label>`:''}
+  <label>Detalle<textarea name="x" rows="2" placeholder="Producto, dosis, cantidad, quién la hace…"></textarea></label>
+  <label class="chk"><input type="checkbox" name="h"> Ya está hecha</label>
+  <div class="pb"><button class="btn" type="submit">Agregar labor</button></div></form>
+ ${P.length?`<p class="pm"><b>Por hacer (${P.length})</b></p>${P.map(t=>`<div class="le tk"><div class="lh"><span class="lt${t.d&&t.d<now?' late':t.d===now?' hoy':''}">${esc(t.k)}</span>${zn(t.z)}<time>${t.d?(t.d<now?'Vencida · ':t.d===now?'Hoy · ':'')+fdt(t.d+'T12:00'):'Sin fecha'}</time></div>${t.x?`<p>${esc(t.x).replace(/\n/g,'<br>')}</p>`:''}<div class="pb"><button class="btn g" data-tdone="${t.id}">Marcar hecha</button><button class="lnk" data-tdel="${t.id}">${confirmDel==='t'+t.id?'Toca otra vez para borrar':'Borrar'}</button></div></div>`).join('')}`:'<p class="pm">Sin labores pendientes.</p>'}
+ ${D.length?`<details class="f"><summary>Hechas (${D.length})</summary>${D.map(t=>`<div class="le tk"><div class="lh"><span class="lt ok">✓ ${esc(t.k)}</span>${zn(t.z)}<time>${fdt(t.h+'T12:00')}</time></div>${t.x?`<p>${esc(t.x).replace(/\n/g,'<br>')}</p>`:''}<div class="pb"><button class="lnk" data-tundo="${t.id}">Marcar como pendiente</button><button class="lnk" data-tdel="${t.id}">${confirmDel==='t'+t.id?'Toca otra vez para borrar':'Borrar'}</button></div></div>`).join('')}</details>`:''}`}
+function bindLabor(){const f=document.getElementById('fT');if(!f)return;f.onsubmit=e=>{e.preventDefault();const d=new FormData(f),id=uid(),dt=String(d.get('d')||'');
+ S.t[id]={id,a:selA,k:String(d.get('k')),z:String(d.get('z')||''),x:String(d.get('x')||'').trim(),d:dt,h:d.get('h')?(dt||ymd()):'',t:Date.now(),u:Date.now()};const a=S.a[selA];a.u=Date.now();put(a.id);putT(id)}}
+
+// ---------- vistas de la pestaña ----------
+const VT=[['list','Registros'],['tasks','Labores'],['route','Ruta del día'],['dash','Tablero'],['sync','Sincronizar']];
+const tabsHTML=()=>`<div class="ftabs" role="tablist">${VT.map(([k,t])=>`<button data-fv="${k}" aria-pressed="${FV===k}">${t}${k==='tasks'?taskBadge():''}</button>`).join('')}</div>`;
+function taskBadge(){const now=ymd();const n=Object.values(S.t).filter(t=>!t.h&&t.d&&t.d<=now&&S.a[t.a]).length;return n?` <span class="bdg">${n}</span>`:''}
+function tasksHTML(){const now=ymd(),w=ymd(Date.now()+7*864e5);const T=Object.values(S.t).filter(t=>!t.h&&S.a[t.a]).sort((x,y)=>(x.d||'9').localeCompare(y.d||'9'));
+ const G=[['Vencidas',T.filter(t=>t.d&&t.d<now),'late'],['Hoy',T.filter(t=>t.d===now),'hoy'],['Próximos 7 días',T.filter(t=>t.d>now&&t.d<=w),''],['Más adelante',T.filter(t=>t.d>w),''],['Sin fecha',T.filter(t=>!t.d),'']];
+ const H=Object.values(S.t).filter(t=>t.h&&S.a[t.a]).sort((x,y)=>y.h.localeCompare(x.h)).slice(0,30);
+ const row=t=>{const a=S.a[t.a],z=(a.z||[]).find(z=>z.id===t.z);return`<button class="zone fa" data-a="${a.id}"><span class="sq" style="background:${col(a)}"></span><span><b>${esc(t.k)}</b> · ${esc(a.n||'Sin nombre')}<small>${esc([z&&z.c,t.x].filter(Boolean).join(' · ')||'—')}</small></span><span class="d">${t.d?fdt(t.d+'T12:00'):'—'}<small>${t.h?'hecha':big(hav(O.ll,cen(a.g)))}</small></span></button>`};
+ return`<p class="pm">Labores de todos tus clientes. Toca una para abrir al cliente, marcarla como hecha o agregar otra.</p>${T.length?G.filter(g=>g[1].length).map(g=>`<h3 class="${g[2]}">${g[0]} (${g[1].length})</h3>${g[1].map(row).join('')}`).join(''):'<div class="empty"><b>Sin labores pendientes.</b><p>Abre un cliente y usa <b>Labores de cultivo</b> para programar siembras, aplicaciones, riegos, cosechas o entregas.</p></div>'}
+ ${H.length?`<details class="f"><summary>Últimas hechas (${H.length})</summary>${H.map(row).join('')}</details>`:''}`}
+
+// ---------- tablero de ventas ----------
+function dashHTML(){const A=Object.values(S.a),N=Object.values(S.n),y=new Date().getFullYear(),m=new Date().getMonth(),now=ymd();
+ const cli=A.filter(a=>a.r==='Cliente').length,pro=A.length-cli,act=A.filter(a=>(a.ac||'Activo')==='Activo').length;
+ const ped=N.filter(n=>n.k==='Pedido'),cot=N.filter(n=>n.k==='Cotización');
+ const inY=n=>new Date(n.t).getFullYear()===y,inM=n=>inY(n)&&new Date(n.t).getMonth()===m,sum=L=>L.reduce((s,n)=>s+(+n.m||0),0);
+ const late=A.filter(a=>{const f=nextOf(a.id);return f&&f<now}).length,tl=Object.values(S.t).filter(t=>!t.h&&t.d&&t.d<now&&S.a[t.a]).length;
+ const bySt=ST.map(s=>[s,A.filter(a=>(a.s||'Primer contacto')===s).length]),mx=Math.max(1,...bySt.map(x=>x[1]));
+ const byTy=CT.map(t=>[t,A.filter(a=>a.ty===t).length]).filter(x=>x[1]);
+ const won=A.filter(a=>a.s==='Compra').length,lost=A.filter(a=>a.s==='No interesado').length;
+ return`<div class="kpis k4"><div class="kpi"><b>${A.length}</b><span>registros · ${act} activos</span></div><div class="kpi"><b>${cli}</b><span>clientes</span></div><div class="kpi"><b>${pro}</b><span>prospectos</span></div><div class="kpi"><b>${A.length?Math.round(cli/A.length*100):0}%</b><span>conversión a cliente</span></div></div>
+ <div class="kpis k4"><div class="kpi"><b>${money(sum(ped.filter(inM)))}</b><span>pedidos este mes (${ped.filter(inM).length})</span></div><div class="kpi"><b>${money(sum(ped.filter(inY)))}</b><span>pedidos en ${y} (${ped.filter(inY).length})</span></div><div class="kpi"><b>${money(sum(cot.filter(inY)))}</b><span>cotizado en ${y} (${cot.filter(inY).length})</span></div><div class="kpi"><b>${won+lost?Math.round(won/(won+lost)*100)+'%':'—'}</b><span>cierre: ${won} compras, ${lost} no interesados</span></div></div>
+ ${late||tl?`<p class="alertp">${late?`<b>${late}</b> seguimiento${late>1?'s':''} vencido${late>1?'s':''}`:''}${late&&tl?' · ':''}${tl?`<b>${tl}</b> labor${tl>1?'es':''} vencida${tl>1?'s':''}`:''}</p>`:''}
+ <h3>Embudo por etapa de venta</h3><div class="funnel">${bySt.map(([s,n])=>`<div class="fr"><span>${esc(s)}</span><i style="width:${n/mx*100}%;background:${s==='Compra'?'#13853b':s==='No interesado'?'#8a8a84':'#1f6feb'}"></i><b>${n}</b></div>`).join('')}</div>
+ ${byTy.length?`<h3>Por tipo de cliente</h3><div class="funnel">${byTy.map(([s,n])=>`<div class="fr"><span>${esc(s)}</span><i style="width:${n/Math.max(...byTy.map(x=>x[1]))*100}%;background:#c49a00"></i><b>${n}</b></div>`).join('')}</div>`:''}
+ <h3>Últimos pedidos y cotizaciones</h3>${[...ped,...cot].sort((a,b)=>b.t-a.t).slice(0,12).map(n=>{const a=S.a[n.a];return a?`<button class="zone fa" data-a="${a.id}"><span class="sq" style="background:${n.k==='Pedido'?'#13853b':'#c49a00'}"></span><span><b>${esc(a.n||'Sin nombre')}</b> · ${esc(n.k)}<small>${esc(String(n.x).slice(0,90))}</small></span><span class="d">${n.m?money(n.m):'—'}<small>${fdt(n.t)}</small></span></button>`:''}).join('')||'<p class="pm">Registra pedidos y cotizaciones en la bitácora de cada cliente (con su monto) para verlos aquí.</p>'}
+ <h3>Heladas en los próximos 7 días</h3><div id="frost"><p class="pm">Revisa el pronóstico en la ubicación de cada cliente: es un buen pretexto para llamarles.</p><div class="pb"><button class="btn g" id="frostGo">Revisar clima de mis clientes</button></div></div>`}
+async function frostRun(){const el=document.getElementById('frost');if(!el)return;const A=Object.values(S.a);el.innerHTML='<p class="pm">Consultando pronóstico…</p>';const R=[];
+ for(const a of A){const c=cen(a.g);try{const w=await WX.get(c);if(!w)continue;const mn=Math.min(...w.days.slice(0,7).map(d=>d.lo));R.push([a,mn,w])}catch(e){}if(!document.getElementById('frost'))return}
+ R.sort((x,y)=>x[1]-y[1]);const thr=1.5;
+ el.innerHTML=R.length?R.map(([a,mn,w])=>`<button class="zone fa" data-a="${a.id}"><span class="sq" style="background:${mn<=0?'#1f6feb':mn<=thr?'#4fd1e0':'#dad8d0'}"></span><span><b>${esc(a.n||'Sin nombre')}</b><small>${mn<=0?'Helada probable':mn<=thr?'Riesgo de helada':'Sin helada'}${w.alerts.length?' · '+esc(w.alerts.join(', ')):''}</small></span><span class="d">${WX.t(mn)}<small>mínima 7 días</small></span></button>`).join(''):'<p class="pm">No se pudo consultar el clima. Revisa tu señal e inténtalo de nuevo.</p>'}
+
+// ---------- ruta del día ----------
+let RS=null,rStart=null;
+function routeCand(){const now=ymd();return Object.values(S.a).filter(a=>(a.ac||'Activo')==='Activo'||true).map(a=>{const f=nextOf(a.id),tp=pendOf(a.id).filter(t=>t.d&&t.d<=now);return{a,why:[f&&f<=now?(f<now?'seguimiento vencido':'seguimiento hoy'):'',tp.length?tp.length+' labor'+(tp.length>1?'es':'')+' para hoy':''].filter(Boolean).join(' · ')}})}
+function order(start,P){const out=[],left=P.slice();let cur=start;while(left.length){let bi=0,bd=1e9;left.forEach((p,i)=>{const d=hav(cur,p.ll);if(d<bd){bd=d;bi=i}});const p=left.splice(bi,1)[0];p.leg=bd;out.push(p);cur=p.ll}
+ // mejora 2-opt
+ for(let it=0;it<3;it++)for(let i=0;i<out.length-1;i++)for(let j=i+1;j<out.length;j++){const A=i?out[i-1].ll:start,Bq=out[i].ll,Cq=out[j].ll,D=out[j+1]?out[j+1].ll:null;const before=hav(A,Bq)+(D?hav(Cq,D):0),after=hav(A,Cq)+(D?hav(Bq,D):0);if(after<before-1e-6){const r=out.slice(i,j+1).reverse();out.splice(i,j-i+1,...r)}}
+ let cur2=start;for(const p of out){p.leg=hav(cur2,p.ll);cur2=p.ll}return out}
+function routeHTML(){const C=routeCand();if(!RS){RS=new Set(C.filter(c=>c.why).map(c=>c.a.id))}
+ const start=rStart||O.ll,sel=C.filter(c=>RS.has(c.a.id)).map(c=>({...c,ll:cen(c.a.g)})),R=order(start,sel),tot=R.reduce((s,p)=>s+p.leg,0);
+ drawRoute(start,R);
+ const gm=[];for(let i=0;i<R.length;i+=9){const seg=R.slice(i,i+9),o=i?R[i-1].ll:start;gm.push('https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+o.map(v=>v.toFixed(6)).join(',')+'&destination='+seg[seg.length-1].ll.map(v=>v.toFixed(6)).join(',')+(seg.length>1?'&waypoints='+encodeURIComponent(seg.slice(0,-1).map(p=>p.ll.map(v=>v.toFixed(6)).join(',')).join('|')):''))}
+ const others=C.filter(c=>!RS.has(c.a.id)).map(c=>({...c,d:hav(start,cen(c.a.g))})).sort((x,y)=>x.d-y.d);
+ return`<p class="pm">Salida: <b>${rStart?'mi ubicación':esc(O.n)}</b> <button class="lnk" id="rGps">${rStart?'Usar '+esc(O.n):'Usar mi ubicación'}</button></p>
+ ${R.length?`<div class="kpis"><div class="kpi"><b>${R.length}</b><span>visitas</span></div><div class="kpi"><b>${big(tot*ROAD)}</b><span>aprox. por carretera · ${tfmt(tot)}</span></div></div>
+ <div class="pb">${gm.map((u,i)=>`<a class="btn" href="${u}" target="_blank" rel="noopener">${gm.length>1?'Abrir tramo '+(i+1):'Abrir ruta en Google Maps'}</a>`).join('')}</div>
+ ${R.map((p,i)=>`<div class="zone rt"><span class="rn">${i+1}</span><span><b>${esc(p.a.n||'Sin nombre')}</b> ${rtag(p.a)}<small>${esc(p.why||[p.a.ty,p.a.s].filter(Boolean).join(' · '))}</small></span><span class="d">${big(p.leg)}<small><button class="lnk" data-rx="${p.a.id}">Quitar</button></small></span></div>`).join('')}`
+ :'<div class="empty"><b>No hay visitas en la ruta.</b><p>Aquí aparecen solos los clientes con seguimiento o labores para hoy o vencidas. También puedes agregar otros abajo.</p></div>'}
+ ${others.length?`<details class="f"${R.length?'':' open'}><summary>Agregar a la ruta (${others.length})</summary>${others.map(c=>`<button class="zone" data-radd="${c.a.id}"><span class="sq" style="background:${col(c.a)}"></span><span><b>${esc(c.a.n||'Sin nombre')}</b><small>${esc(c.why||[c.a.ty,c.a.s].filter(Boolean).join(' · '))}</small></span><span class="d">+ ${big(c.d)}</span></button>`).join('')}</details>`:''}`}
+function drawRoute(start,R){RT.clearLayers();if(!R.length)return;L.polyline([start,...R.map(p=>p.ll)],{color:'#1f6feb',weight:4,opacity:.85,dashArray:'8 6',interactive:false}).addTo(RT);
+ R.forEach((p,i)=>L.marker(p.ll,{icon:L.divIcon({className:'rtn',html:String(i+1),iconSize:[26,26]}),interactive:false}).addTo(RT))}
+
+// ---------- Google Sheets ----------
+let SHC={url:'',k:''};try{SHC=Object.assign(SHC,JSON.parse(localStorage.getItem('agtx-sheet')||'{}'))}catch(e){}
+const shOn=()=>!!(SHC.url&&SHC.k);let shT=null,shBusy=false,shMsg='',shLast=0;
+function shSched(){if(!shOn())return;clearTimeout(shT);shT=setTimeout(shSync,4000)}
+async function shCall(o){const r=await fetch(SHC.url,{method:'POST',body:JSON.stringify(Object.assign({k:SHC.k},o)),redirect:'follow'});return r.json()}
+async function shSync(manual){if(!shOn()||shBusy)return;if(!navigator.onLine){shMsg='Sin señal: se sincroniza al volver.';shUpd();return}shBusy=true;shMsg='Sincronizando…';shUpd();
+ try{await upPhotos();const sent=Object.assign({},S.dirty);const items=Object.keys(sent).map(key=>{const[type,id]=key.split(':');const M=type==='a'?S.a:type==='n'?S.n:S.t,v=M[id];return v?{type,id,u:v.u||v.t||sent[key],data:v}:{type,id,u:sent[key],d:1}});
+  const r=await shCall({op:'sync',since:S.since,items});if(!r||!r.ok)throw new Error(r&&r.err||'error');
+  for(const k of Object.keys(sent))if(S.dirty[k]===sent[k])delete S.dirty[k];
+  let ch=0;for(const it of r.items||[]){const key=it.type+':'+it.id;if(S.dirty[key])continue;const M=it.type==='a'?S.a:it.type==='n'?S.n:it.type==='t'?S.t:null;if(!M)continue;const cur=M[it.id];
+   if(it.d){if(cur){delete M[it.id];ch++}continue}if(!cur||(cur.u||cur.t||0)<it.u){M[it.id]=it.data;ch++}}
+  S.since=r.now||S.since;shLast=Date.now();save();shMsg='Sincronizado con Google Sheets '+new Date().toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'})+(ch?' · '+ch+' cambio(s) recibidos':'');
+  if(ch){drawLayers();if(mode==='f'&&!document.activeElement?.closest('#body form'))renderF()}}
+ catch(e){shMsg=String(e.message)==='clave'?'La clave no coincide con la del script.':'No se pudo sincronizar. Revisa el enlace y tu señal.'}
+ finally{shBusy=false;shUpd()}}
+function shUpd(){const el=document.getElementById('fsync');if(el)el.textContent=syncTxt();const e2=document.getElementById('shmsg');if(e2)e2.textContent=shMsg}
+addEventListener('online',()=>shSync());document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-shLast>60000)shSync()});setInterval(()=>{if(!document.hidden)shSync()},120000);setTimeout(()=>shSync(),2500);
+function syncHTML(){return`<p>Conecta la app a una <b>Hoja de Google tuya</b> para ver tus clientes, áreas, bitácora, labores y fotos en el iPhone y el iPad. La hoja queda en tu Google Drive y también la puedes abrir como Excel.</p>
+ <form class="ff" id="fS"><label>Enlace del script (termina en /exec)<input name="url" type="url" value="${esc(SHC.url)}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+ <label>Clave<input name="k" value="${esc(SHC.k)}" autocomplete="off" placeholder="La misma que pusiste en el script"></label>
+ <div class="pb"><button class="btn" type="submit">${shOn()?'Guardar y sincronizar':'Conectar'}</button>${shOn()?'<button class="btn g" type="button" id="shNow">Sincronizar ahora</button><button class="btn g dang" type="button" id="shOff">Desconectar</button>':''}</div>
+ <p class="pm" id="shmsg">${esc(shMsg)}</p></form>
+ <details class="f"${shOn()?'':' open'}><summary>Cómo conectarla (una sola vez, 5 minutos)</summary><ol class="steps">
+ <li>En la computadora o el iPhone, abre <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a> y ponle de nombre "Zonas Agrícolas".</li>
+ <li>Menú <b>Extensiones → Apps Script</b>. Borra lo que aparezca y pega el código de abajo (botón Copiar código).</li>
+ <li>En la primera línea cambia <code>CAMBIA-ESTA-CLAVE</code> por una clave tuya y guarda (ícono de disco).</li>
+ <li><b>Implementar → Nueva implementación →</b> tipo <b>Aplicación web</b>. Ejecutar como: <b>Yo</b>. Quién tiene acceso: <b>Cualquier usuario</b>. Toca Implementar y autoriza con tu cuenta (si sale "Google no verificó esta app", toca Configuración avanzada → Ir a…).</li>
+ <li>Copia la <b>URL de la aplicación web</b> y pégala arriba con tu clave. Repite solo el paso 5 en el iPad.</li></ol>
+ <div class="pb"><button class="btn g" type="button" id="shCopy">Copiar código</button></div><pre class="code" id="shCode">${esc(GS)}</pre></details>`}
+function bindSync(){const f=document.getElementById('fS');if(!f)return;f.onsubmit=e=>{e.preventDefault();const d=new FormData(f);SHC={url:String(d.get('url')||'').trim(),k:String(d.get('k')||'').trim()};try{localStorage.setItem('agtx-sheet',JSON.stringify(SHC))}catch(x){}
+  for(const id of Object.keys(S.a))S.dirty['a:'+id]=S.dirty['a:'+id]||S.a[id].u||Date.now();for(const id of Object.keys(S.n))S.dirty['n:'+id]=S.dirty['n:'+id]||S.n[id].u||S.n[id].t;for(const id of Object.keys(S.t))S.dirty['t:'+id]=S.dirty['t:'+id]||S.t[id].u;save();shSync(true)};
+ const n=document.getElementById('shNow');if(n)n.onclick=()=>shSync(true);
+ const o=document.getElementById('shOff');if(o)o.onclick=()=>{SHC={url:'',k:''};try{localStorage.removeItem('agtx-sheet')}catch(x){}shMsg='';renderF()};
+ const c=document.getElementById('shCopy');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(GS);c.textContent='Código copiado'}catch(x){const r=document.createRange();r.selectNodeContents(document.getElementById('shCode'));const s=getSelection();s.removeAllRanges();s.addRange(r);c.textContent='Selecciona y copia'}}}
+const GS=`// Zonas Agrícolas · sincronización con Google Sheets
+const CLAVE = 'CAMBIA-ESTA-CLAVE';
+
+function doGet() { return out({ ok: true, app: 'Zonas Agrícolas' }); }
+
+function doPost(e) {
+  const r = JSON.parse(e.postData.contents);
+  if (r.k !== CLAVE || CLAVE === 'CAMBIA-ESTA-CLAVE') return out({ ok: false, err: 'clave' });
+  const lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try {
+    if (r.op === 'photo') return out(foto(r));
+    if (r.op === 'getphoto') return out(verFoto(r));
+    return out(sincronizar(r));
+  } finally { lock.releaseLock(); }
+}
+
+function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+function hoja(nombre, enc) {
+  const ss = SpreadsheetApp.getActive();
+  let h = ss.getSheetByName(nombre);
+  if (!h) { h = ss.insertSheet(nombre); if (enc) { h.appendRow(enc); h.setFrozenRows(1); } }
+  return h;
+}
+
+function sincronizar(r) {
+  const h = hoja('_datos', ['tipo', 'id', 'u', 'borrado', 'servidor', 'json']);
+  const v = h.getDataRange().getValues();
+  const idx = {}; for (let i = 1; i < v.length; i++) idx[v[i][0] + ':' + v[i][1]] = i;
+  const ahora = Date.now(); let cambio = false;
+  (r.items || []).forEach(function (it) {
+    const k = it.type + ':' + it.id, i = idx[k];
+    const fila = [it.type, String(it.id), Number(it.u) || ahora, it.d ? 1 : 0, ahora, it.d ? '' : JSON.stringify(it.data)];
+    if (i === undefined) { v.push(fila); idx[k] = v.length - 1; cambio = true; }
+    else if (Number(v[i][2]) <= Number(it.u)) { v[i] = fila; cambio = true; }
+  });
+  if (cambio) { h.getRange(1, 1, v.length, 6).setValues(v); tablas(v); }
+  const desde = Number(r.since || 0), items = [];
+  for (let i = 1; i < v.length; i++) if (Number(v[i][4]) > desde) items.push({ type: v[i][0], id: String(v[i][1]), u: Number(v[i][2]), d: !!v[i][3], data: v[i][3] ? null : JSON.parse(v[i][5] || 'null') });
+  return { ok: true, now: ahora, items: items };
+}
+
+function tablas(v) {
+  const A = {}, N = [], T = [];
+  for (let i = 1; i < v.length; i++) { if (v[i][3]) continue; const d = JSON.parse(v[i][5] || 'null'); if (!d) continue;
+    if (v[i][0] === 'a') A[d.id] = d; else if (v[i][0] === 'n') N.push(d); else if (v[i][0] === 't') T.push(d); }
+  const f = t => t ? Utilities.formatDate(new Date(t), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm') : '';
+  const c = g => { if (!g || !g.length) return ['', '']; let la = 0, lo = 0; g.forEach(p => { la += p[0]; lo += p[1]; }); return [la / g.length, lo / g.length]; };
+  const esc = (nombre, enc, filas) => { const h = hoja(nombre); h.clear(); h.getRange(1, 1, 1, enc.length).setValues([enc]).setFontWeight('bold'); h.setFrozenRows(1); if (filas.length) h.getRange(2, 1, filas.length, enc.length).setValues(filas); };
+  esc('Clientes', ['Nombre', 'Cliente/Prospecto', 'Estatus', 'Tipo', 'Etapa', 'Agrícola', 'Contacto', 'Teléfono', 'Latitud', 'Longitud', 'Actualizado'],
+    Object.values(A).map(a => { const p = c(a.g); return [a.n, a.r, a.ac, a.ty, a.s, a.f, a.c, a.p, p[0], p[1], f(a.u)]; }));
+  const Z = []; Object.values(A).forEach(a => (a.z || []).forEach(z => Z.push([a.n, z.c, z.v, z.sd, z.hd, z.x])));
+  esc('Zonas de cultivo', ['Cliente', 'Cultivo', 'Variedad', 'Siembra', 'Cosecha', 'Notas'], Z);
+  esc('Bitácora', ['Fecha', 'Cliente', 'Tipo', 'Nota', 'Monto', 'Seguimiento', 'Fotos'],
+    N.sort((x, y) => y.t - x.t).map(n => [f(n.t), (A[n.a] || {}).n || '', n.k, n.x, n.m || '', n.f || '', (n.p || []).length]));
+  esc('Labores', ['Fecha programada', 'Cliente', 'Labor', 'Detalle', 'Hecha'],
+    T.sort((x, y) => String(x.d).localeCompare(String(y.d))).map(t => [t.d, (A[t.a] || {}).n || '', t.k, t.x, t.h || '']));
+}
+
+function carpeta() { const n = 'Zonas Agrícolas - fotos', it = DriveApp.getFoldersByName(n); return it.hasNext() ? it.next() : DriveApp.createFolder(n); }
+function foto(r) { const b = Utilities.newBlob(Utilities.base64Decode(r.b64), 'image/jpeg', r.id + '.jpg'); return { ok: true, fid: carpeta().createFile(b).getId() }; }
+function verFoto(r) { return { ok: true, b64: Utilities.base64Encode(DriveApp.getFileById(r.fid).getBlob().getBytes()) }; }
+`;
+
 drawLayers();
 return{render:renderF,get drawing(){return!!drawing},addPt,drawLayers,open,all:()=>Object.values(S.a),count:()=>Object.keys(S.a).length,startDraw};
 })();
+
+// ---------- clima y heladas (NWS en EE. UU.; MET Norway en México) ----------
+const WX=(()=>{const C={};
+ const t=c=>miles?Math.round(c*9/5+32)+'°F':Math.round(c)+'°C';
+ const key=ll=>ll[0].toFixed(2)+','+ll[1].toFixed(2);
+ const dkey=d=>{d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+ async function nws(ll){const p=await fetch('https://api.weather.gov/points/'+ll[0].toFixed(4)+','+ll[1].toFixed(4),{headers:{Accept:'application/geo+json'}});if(!p.ok)return null;const pj=await p.json();
+  const [f,a]=await Promise.all([fetch(pj.properties.forecast,{headers:{Accept:'application/geo+json'}}).then(r=>r.json()),fetch('https://api.weather.gov/alerts/active?point='+ll[0].toFixed(4)+','+ll[1].toFixed(4),{headers:{Accept:'application/geo+json'}}).then(r=>r.json()).catch(()=>({features:[]}))]);
+  const D={};for(const q of f.properties.periods){const k=q.startTime.slice(0,10),c=q.temperatureUnit==='F'?(q.temperature-32)*5/9:q.temperature;const d=D[k]||(D[k]={d:k,hi:null,lo:null,s:''});if(q.isDaytime){d.hi=c;d.s=q.shortForecast}else d.lo=c}
+  const days=Object.values(D).sort((x,y)=>x.d.localeCompare(y.d));for(let i=0;i<days.length;i++){if(days[i].lo==null)days[i].lo=days[i+1]&&days[i+1].lo!=null?Math.min(days[i].hi??99,days[i+1].lo):days[i].hi;if(days[i].hi==null)days[i].hi=days[i].lo}
+  return{src:'Servicio Meteorológico Nacional (NWS)',days:days.filter(d=>d.lo!=null),alerts:[...new Set((a.features||[]).map(x=>x.properties.event).filter(Boolean))].map(tr)}}
+ async function met(ll){const r=await fetch('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat='+ll[0].toFixed(3)+'&lon='+ll[1].toFixed(3));if(!r.ok)return null;const j=await r.json();const D={};
+  for(const q of j.properties.timeseries){const k=dkey(q.time),v=q.data.instant.details.air_temperature;const d=D[k]||(D[k]={d:k,hi:-99,lo:99,s:''});d.hi=Math.max(d.hi,v);d.lo=Math.min(d.lo,v)}
+  return{src:'MET Norway',days:Object.values(D).sort((x,y)=>x.d.localeCompare(y.d)).slice(0,8),alerts:[]}}
+ const TR={'Freeze Warning':'Aviso de helada','Hard Freeze Warning':'Aviso de helada fuerte','Freeze Watch':'Vigilancia de helada','Hard Freeze Watch':'Vigilancia de helada fuerte','Frost Advisory':'Aviso de escarcha','Wind Chill Advisory':'Aviso de sensación térmica','Extreme Cold Warning':'Aviso de frío extremo','Extreme Cold Watch':'Vigilancia de frío extremo','Winter Storm Warning':'Aviso de tormenta invernal','Winter Weather Advisory':'Aviso de clima invernal','Heat Advisory':'Aviso de calor','Excessive Heat Warning':'Aviso de calor extremo','Red Flag Warning':'Alerta de incendio','Flood Watch':'Vigilancia de inundación','Flood Warning':'Aviso de inundación','Severe Thunderstorm Warning':'Aviso de tormenta severa','Tornado Warning':'Aviso de tornado','High Wind Warning':'Aviso de viento fuerte','Wind Advisory':'Aviso de viento'};
+ const tr=e=>TR[e]||e;
+ async function get(ll){const k=key(ll);if(C[k]&&Date.now()-C[k].at<36e5)return C[k].w;try{const v=JSON.parse(localStorage.getItem('agtx-wx:'+k)||'null');if(v&&Date.now()-v.at<36e5){C[k]=v;return v.w}}catch(e){}
+  let w=null;const us=inUS(ll);if(us!==false)try{w=await nws(ll)}catch(e){}if(!w)try{w=await met(ll)}catch(e){}
+  if(w){C[k]={at:Date.now(),w};try{localStorage.setItem('agtx-wx:'+k,JSON.stringify(C[k]))}catch(e){}}return w}
+ const inUS=ll=>{const z=list.find(z=>inG(z.polys,ll));return z?!isMX(z):null};
+ const dn=d=>new Date(d+'T12:00').toLocaleDateString('es-MX',{weekday:'short',day:'numeric'});
+ function html(w){if(!w)return'<p class="pm">No se pudo consultar el clima (revisa tu señal).</p>';const D=w.days.slice(0,7),mn=Math.min(...D.map(d=>d.lo));
+  return`<div class="wxh"><b>Clima 7 días</b>${mn<=0?'<span class="frz">Helada probable</span>':mn<=1.5?'<span class="frz r">Riesgo de helada</span>':''}${w.alerts.map(a=>`<span class="frz al">${esc(a)}</span>`).join('')}</div>
+  <div class="wxd">${D.map(d=>`<div class="${d.lo<=0?'f0':d.lo<=1.5?'f1':''}"><small>${dn(d.d)}</small><b>${t(d.hi)}</b><span>${t(d.lo)}</span></div>`).join('')}</div><small class="pm">Máxima / mínima · ${esc(w.src)}</small>`}
+ async function fill(){for(const el of document.querySelectorAll('.wx[data-ll]:not([data-done])')){el.dataset.done=1;el.innerHTML='<p class="pm">Cargando clima…</p>';const ll=el.dataset.ll.split(',').map(Number);const w=await get(ll);if(el.isConnected)el.innerHTML=html(w)}}
+ return{get,fill,t}})();
 
 document.getElementById('oname').textContent=O.n;applyST();drawO();filtB();setMode(mode,true);render();
 // ---------- buscador ----------
