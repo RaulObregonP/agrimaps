@@ -169,7 +169,7 @@ a{color:inherit}
 .tug{display:inline-flex;gap:4px;margin-left:auto}.tug .unb{padding:6px 14px;min-height:0;font-size:16px}
 [hidden]{display:none!important}
 .cht{font-weight:700;font-size:15px;margin:14px 0 0}.wch .ax{font-size:10px;fill:#6b6b63}.glo{margin-top:10px;font-size:15px}.glo summary{font-weight:700;cursor:pointer;color:var(--blue)}.glo li{margin:6px 0}
-.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);background:#1b1b18;color:#fff;padding:10px 14px;border-radius:12px;font-size:15px;z-index:3000;max-width:86vw;box-shadow:0 4px 14px #0004}.s2box{background:#fff;border-radius:12px;padding:8px 10px;box-shadow:0 2px 10px #0003;max-width:240px;font-size:14px;display:grid;gap:4px}.s2box select{font-size:15px;padding:4px;border-radius:8px;border:1px solid #ccc;max-width:100%}.s2box small{color:#666}.s2g{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,#a50026,#f46d43,#fee08b,#a6d96a,#1a9850,#006837)}#top{padding-top:max(14px,env(safe-area-inset-top))!important}#dbar{bottom:max(16px,env(safe-area-inset-bottom))}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);background:#1b1b18;color:#fff;padding:10px 14px;border-radius:12px;font-size:15px;z-index:3000;max-width:86vw;box-shadow:0 4px 14px #0004}.s2box{background:#fff;border-radius:12px;padding:8px 10px;box-shadow:0 2px 10px #0003;max-width:240px;font-size:14px;display:grid;gap:4px}.s2box select{font-size:15px;padding:4px;border-radius:8px;border:1px solid #ccc;max-width:100%;min-width:0}.s2r{display:grid;grid-template-columns:auto 1fr;gap:6px}.s2box small{color:#666}.s2g{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,#a50026,#f46d43,#fee08b,#a6d96a,#1a9850,#006837)}#top{padding-top:max(14px,env(safe-area-inset-top))!important}#dbar{bottom:max(16px,env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -423,26 +423,41 @@ const REF=(()=>{if(!ESRI_KEY)return null;
  map.on('overlayadd overlayremove',e=>{for(const k in G)if(e.layer===G[k]){on[k]=e.type==='overlayadd'?1:0;sync()}});
  if(on.c||on.r||on.w)setTimeout(sync,300);
  return G})();
-const S2=(()=>{const SV='https://sentinel.arcgis.com/arcgis/rest/services/Sentinel2/ImageServer';let day='';
- const rule=()=>day?{mosaicMethod:'esriMosaicAttribute',sortField:'acquisitiondate',sortValue:day.replace(/-/g,'/'),ascending:true,where:"acquisitiondate >= timestamp '"+day+" 00:00:00' AND acquisitiondate <= timestamp '"+day+" 23:59:59'"}
+const S2=(()=>{const SV='https://sentinel.arcgis.com/arcgis/rest/services/Sentinel2/ImageServer',PC='https://planetarycomputer.microsoft.com/api';let sel={s:'',d:'',i:''};
+ const ESRI_FROM=Date.now()-13.5*30.4*864e5;
+ const rule=()=>sel.s==='e'?{mosaicMethod:'esriMosaicAttribute',sortField:'acquisitiondate',sortValue:sel.d.replace(/-/g,'/'),ascending:true,where:"acquisitiondate >= timestamp '"+sel.d+" 00:00:00' AND acquisitiondate <= timestamp '"+sel.d+" 23:59:59'"}
   :{mosaicMethod:'esriMosaicAttribute',sortField:'acquisitiondate',sortValue:'2099/12/31',ascending:true,where:"cloudcover <= 0.1 AND acquisitiondate >= timestamp '"+new Date(Date.now()-120*864e5).toISOString().slice(0,10)+" 00:00:00'"};
- const T=L.TileLayer.extend({getTileUrl(c){const ts=this.getTileSize(),nw=c.scaleBy(ts),se=nw.add(ts),a=L.CRS.EPSG3857.project(this._map.unproject(nw,c.z)),b=L.CRS.EPSG3857.project(this._map.unproject(se,c.z));
+ const PCQ={rgb:'assets=visual&asset_bidx=visual%7C1%2C2%2C3&nodata=0',ndvi:'expression='+encodeURIComponent('(B08-B04)/(B08+B04)')+'&asset_as_band=true&rescale=-1%2C1&colormap_name=rdylgn&nodata=0'};
+ const T=L.TileLayer.extend({getTileUrl(c){if(sel.s==='p')return PC+'/data/v1/item/tiles/WebMercatorQuad/'+c.z+'/'+c.x+'/'+c.y+'@1x?collection=sentinel-2-l2a&item='+encodeURIComponent(sel.i)+'&format=png&'+PCQ[this.options.k];
+  const ts=this.getTileSize(),nw=c.scaleBy(ts),se=nw.add(ts),a=L.CRS.EPSG3857.project(this._map.unproject(nw,c.z)),b=L.CRS.EPSG3857.project(this._map.unproject(se,c.z));
   return SV+'/exportImage?bbox='+[a.x,b.y,b.x,a.y].map(v=>v.toFixed(1)).join(',')+'&bboxSR=3857&imageSR=3857&size='+ts.x+','+ts.y+'&format=jpgpng&f=image&renderingRule='+encodeURIComponent(JSON.stringify({rasterFunction:this.options.rf}))+'&mosaicRule='+encodeURIComponent(JSON.stringify(rule()))}});
  map.createPane('s2Pane');map.getPane('s2Pane').style.zIndex=250;
- const opt={minZoom:9,maxZoom:22,maxNativeZoom:16,pane:'s2Pane',attribution:'Sentinel-2: Copernicus/ESA vía Esri'};
- const rgb=new T('',Object.assign({rf:'Natural Color with DRA'},opt)),ndvi=new T('',Object.assign({rf:'NDVI Colormap',opacity:.85},opt));
+ const opt={minZoom:9,maxZoom:22,maxNativeZoom:16,pane:'s2Pane',attribution:'Sentinel-2: Copernicus/ESA vía Esri y Microsoft Planetary Computer'};
+ const rgb=new T('',Object.assign({rf:'Natural Color with DRA',k:'rgb'},opt)),ndvi=new T('',Object.assign({rf:'NDVI Colormap',k:'ndvi',opacity:.85},opt));
+ const Y0=2022,YN=new Date().getFullYear();let yr=YN;
  const box=L.control({position:'topright'});box.onAdd=()=>{const d=L.DomUtil.create('div','s2box');L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
-  d.innerHTML='<b>Imagen Sentinel-2</b><select id="s2d"><option value="">Más reciente con pocas nubes</option></select><small id="s2m"></small><div id="s2lg" hidden><span class="s2g"></span><small>Bajo vigor · Alto vigor</small></div>';return d};
- const on=()=>map.hasLayer(rgb)||map.hasLayer(ndvi);let qt=null,shown=false;
+  let yo='';for(let y=YN;y>=Y0;y--)yo+=`<option value="${y}">${y}</option>`;
+  d.innerHTML='<b>Imagen Sentinel-2</b><div class="s2r"><select id="s2y" aria-label="Año">'+yo+'</select><select id="s2d" aria-label="Fecha"><option value="">Más reciente con pocas nubes</option></select></div><small id="s2m"></small><div id="s2lg" hidden><span class="s2g"></span><small>Bajo vigor · Alto vigor</small></div>';return d};
+ const on=()=>map.hasLayer(rgb)||map.hasLayer(ndvi);let qt=null,shown=false,qn=0;
+ async function esriD(c,t0,t1){const D={};if(t1<ESRI_FROM)return D;t0=Math.max(t0,ESRI_FROM);
+  const j=await fetch(SV+'/query?where='+encodeURIComponent('cloudcover <= 0.6')+'&geometry='+c.lng.toFixed(5)+','+c.lat.toFixed(5)+'&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&time='+Math.round(t0)+','+Math.round(t1)+'&outFields=acquisitiondate,cloudcover&returnGeometry=false&orderByFields='+encodeURIComponent('acquisitiondate DESC')+'&resultRecordCount=400&f=json').then(r=>r.json());
+  for(const f of j.features||[]){const a=f.attributes,k=new Date(a.acquisitiondate).toISOString().slice(0,10),cc=a.cloudcover*100;if(!(k in D)||cc<D[k].c)D[k]={s:'e',c:cc}}return D}
+ async function pcD(c,t0,t1){const D={};const e=Math.min(t1,ESRI_FROM+30*864e5);if(e<=t0)return D;
+  const j=await fetch(PC+'/stac/v1/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({collections:['sentinel-2-l2a'],intersects:{type:'Point',coordinates:[+c.lng.toFixed(5),+c.lat.toFixed(5)]},datetime:new Date(t0).toISOString()+'/'+new Date(e).toISOString(),query:{'eo:cloud_cover':{lt:60}},limit:250,fields:{include:['id','properties.datetime','properties.eo:cloud_cover'],exclude:['assets','links','geometry','bbox']}})}).then(r=>r.json());
+  for(const f of j.features||[]){const k=f.properties.datetime.slice(0,10),cc=f.properties['eo:cloud_cover'];if(!(k in D)||cc<D[k].c)D[k]={s:'p',c:cc,i:f.id}}return D}
  async function dates(){const el=document.getElementById('s2d'),m=document.getElementById('s2m');if(!el)return;if(map.getZoom()<9){m.textContent='Acércate más al mapa para ver la imagen.';return}
-  const c=map.getCenter(),t1=Date.now(),t0=t1-150*864e5;m.textContent='Buscando fechas…';
-  try{const j=await fetch(SV+'/query?where='+encodeURIComponent('cloudcover <= 0.6')+'&geometry='+c.lng.toFixed(5)+','+c.lat.toFixed(5)+'&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&time='+t0+','+t1+'&outFields=acquisitiondate,cloudcover&returnGeometry=false&orderByFields='+encodeURIComponent('acquisitiondate DESC')+'&resultRecordCount=80&f=json').then(r=>r.json());
-   const D={};for(const f of j.features||[]){const a=f.attributes,k=new Date(a.acquisitiondate).toISOString().slice(0,10);if(!(k in D)||a.cloudcover<D[k])D[k]=a.cloudcover}
-   const ks=Object.keys(D).sort().reverse();el.innerHTML='<option value="">Más reciente con pocas nubes</option>'+ks.map(k=>`<option value="${k}"${k===day?' selected':''}>${new Date(k+'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})} · ${Math.round(D[k]*100)}% nubes</option>`).join('');
-   m.textContent=ks.length?'Pasa cada ~5 días. Resolución 10 m.':'Sin imágenes recientes aquí.'}catch(e){m.textContent='No se pudieron consultar las fechas.'}}
- function sync(){if(on()){if(!shown){box.addTo(map);shown=true;document.getElementById('s2d').onchange=e=>{day=e.target.value;rgb.redraw();ndvi.redraw()}}document.getElementById('s2lg').hidden=!map.hasLayer(ndvi);dates()}else if(shown){box.remove();shown=false}}
+  const c=map.getCenter(),t0=Date.UTC(yr,0,1),t1=Math.min(Date.now(),Date.UTC(yr,11,31,23,59,59)),my=++qn;m.textContent='Buscando fechas de '+yr+'…';
+  const [E,P]=await Promise.all([esriD(c,t0,t1).catch(()=>null),pcD(c,t0,t1).catch(()=>null)]);if(my!==qn)return;
+  const D=Object.assign({},P||{},E||{}),ks=Object.keys(D).sort().reverse();let g='',h='<option value="">Más reciente con pocas nubes</option>';
+  for(const k of ks){const mo=new Date(k+'T12:00').toLocaleDateString('es-MX',{month:'long',year:'numeric'});if(mo!==g){if(g)h+='</optgroup>';h+=`<optgroup label="${mo}">`;g=mo}
+   const v=D[k].s+'|'+k+'|'+(D[k].i||'');h+=`<option value="${v}"${sel.d===k?' selected':''}>${new Date(k+'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'short'})} · ${Math.round(D[k].c)}% nubes</option>`}
+  if(g)h+='</optgroup>';el.innerHTML=h;
+  m.textContent=ks.length?ks.length+' fechas en '+yr+'. Pasa cada ~5 días, 10 m por pixel.':(E==null&&P==null?'No se pudieron consultar las fechas.':'Sin imágenes en '+yr+' aquí.')}
+ function sync(){if(on()){if(!shown){box.addTo(map);shown=true;const y=document.getElementById('s2y');y.value=yr;y.onchange=()=>{yr=+y.value;dates()};
+   document.getElementById('s2d').onchange=e=>{const v=e.target.value.split('|');sel=v.length>1?{s:v[0],d:v[1],i:v[2]}:{s:'',d:'',i:''};rgb.redraw();ndvi.redraw()}}
+  document.getElementById('s2lg').hidden=!map.hasLayer(ndvi);dates()}else if(shown){box.remove();shown=false}}
  map.on('overlayadd overlayremove',e=>{if(e.layer===rgb||e.layer===ndvi)setTimeout(sync,0)});
- map.on('moveend',()=>{if(!on())return;clearTimeout(qt);qt=setTimeout(dates,600)});
+ map.on('moveend',()=>{if(!on())return;clearTimeout(qt);qt=setTimeout(dates,700)});
  return{rgb,ndvi}})();
 
 map.attributionControl.setPrefix(false);L.control.scale({imperial:true,metric:true}).addTo(map);L.control.layers(esri?{'Satélite detallado (Esri)':esri,'Sentinel-2 2025 (solo vista general)':sat}:null,Object.assign({'Imagen reciente Sentinel-2 (elige fecha)':S2.rgb,'Vigor del cultivo NDVI (Sentinel-2)':S2.ndvi},REF?{'Nombres de ciudades y lugares':REF.c,'Ríos y agua':REF.r,'Carreteras, caminos y brechas':REF.w}:{},{'Zonas hortícolas':zones,'Tierras de cultivo (satélite)':crop,'Condados y municipios (límites)':ctyL,'Estados de México (límites)':stL,'Distritos agrícolas USDA':usda,'Ciudades':cities,'Anillos de distancia':rings,'Empacadores y embarcadores':BL.e,'Semillas e insumos':BL.s,'Cooperativas y tiendas agrícolas':BL.d,'Compradores y procesadores':BL.c,'Prospectos Ahern':BL.p}),{collapsed:true,position:'topright'}).addTo(map);
