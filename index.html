@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#f6f5f0;--ink:#1c1c1a;--mute:#5d5d57;--line:#dad8d0;--plane:#ffffff;--acc:#ffcc00;--accd:#8a6d00;--red:#d0142a;--or:#f08a00;--card:#ffffff}
+:root{color-scheme:light;--bg:#f6f5f0;--ink:#1c1c1a;--mute:#5d5d57;--line:#dad8d0;--plane:#ffffff;--acc:#2a9d48;--accd:#1b6e31;--blue:#1f6feb;--red:#d0142a;--or:#f08a00;--card:#ffffff}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow:hidden}
@@ -25,7 +25,7 @@ button,select{font:inherit;color:var(--ink)}
 .chip{flex:none;font-size:16px;font-weight:500;background:none;border:1px solid var(--line);border-radius:10px;padding:0 16px;min-height:44px;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chip.now{border-color:var(--red)}
-.msep{flex:none;width:1px;background:var(--line);margin:0 6px}.chip.ph[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#111}
+.msep{flex:none;width:1px;background:var(--line);margin:0 6px}.chip.ph[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #1f6feb;outline-offset:2px}
 #map{background:#dfe3dc;position:relative}
 aside{display:flex;flex-direction:column;border-left:1px solid var(--line);overflow:hidden;background:var(--bg)}
@@ -45,7 +45,7 @@ select{font-size:16px;background:var(--plane);border:1px solid var(--line);borde
 input[type=range]{width:100%;accent-color:var(--acc);min-height:36px}
 output{font-weight:700;font-size:14px;min-width:5.5em;text-align:right}
 .sbtn{font-size:14px;background:var(--plane);border:1px solid var(--line);border-radius:999px;padding:0 12px;min-height:40px;cursor:pointer}
-.sbtn[aria-pressed=true]{background:var(--acc);color:#111;border-color:var(--acc)}
+.sbtn[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 .intro{color:var(--mute);font-size:16px;margin:12px 0 6px}
 .tagH{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:13px;border-radius:6px;padding:1px 8px;vertical-align:1px}
 .tagM{display:inline-block;background:var(--or);color:#111;font-weight:700;font-size:13px;border-radius:6px;padding:1px 8px;vertical-align:1px}
@@ -80,7 +80,7 @@ h3{font-size:22px;margin:26px 0 10px;font-weight:800}
 .pbar{height:12px;background:var(--or);border-radius:2px;min-width:2px}
 .pm{font-size:13px;color:var(--mute)}
 .pb{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-.btn{display:inline-flex;align-items:center;font:inherit;font-size:15px;font-weight:700;color:#111;background:var(--acc);border:0;border-radius:999px;padding:0 16px;min-height:42px;text-decoration:none;cursor:pointer}
+.btn{display:inline-flex;align-items:center;font:inherit;font-size:15px;font-weight:700;color:#fff;background:var(--acc);border:0;border-radius:999px;padding:0 16px;min-height:42px;text-decoration:none;cursor:pointer}
 .btn.g{background:var(--plane);color:var(--ink);border:1px solid var(--line)}
 .co{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
 .co b{font-weight:700}
@@ -101,7 +101,7 @@ a{color:inherit}
 .hubl{background:none;border:0;box-shadow:none;color:#fff;font-size:15px;font-weight:700;text-shadow:0 0 4px #000,0 0 4px #000,0 0 2px #000;padding:0}
 .hubl::before{display:none}
 .lowz .hubl:not(.ori){display:none}
-.ring{background:none;border:0;box-shadow:none;color:var(--acc);font-size:12px;font-weight:700;text-shadow:0 0 3px #000,0 0 3px #000;padding:0}
+.ring{background:none;border:0;box-shadow:none;color:#ffb14a;font-size:12px;font-weight:700;text-shadow:0 0 3px #000,0 0 3px #000;padding:0}
 .ring::before{display:none}
 .pp .leaflet-popup-content-wrapper,.pp .leaflet-popup-tip{background:#fff;color:var(--ink)}
 .pp .leaflet-popup-content{font-size:14px;line-height:1.4;margin:12px}
@@ -131,7 +131,7 @@ a{color:inherit}
 .ff input,.ff textarea,.ff select,#sq{font-size:17px;line-height:1.35;font-family:inherit;box-sizing:border-box;min-width:0;max-width:100%;color:var(--ink);background:#fff;border:1px solid #c9c7bf;border-radius:8px;min-height:44px;padding:8px 10px;width:100%}.ff textarea{resize:vertical}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.two>label,.ff label{min-width:0}.ff input[type=date],.ff input[type=datetime-local]{-webkit-appearance:none;appearance:none;display:block;text-align:left;width:100%}.ff input[type=date]::-webkit-date-and-time-value,.ff input[type=datetime-local]::-webkit-date-and-time-value{text-align:left}.ff input[type=checkbox]{width:20px;min-height:0}.ff input[type=file]{font-size:15px;border:0;padding:0;min-height:0;background:none}.fdat p{margin:4px 0;font-size:15px}
 .fz{cursor:pointer;border-radius:8px;padding:10px 8px}.fz.on{background:#fff6cc}
-.log{margin:8px 0}.le{border-left:3px solid var(--acc);background:var(--card);border-radius:0 10px 10px 0;padding:10px 12px;margin:10px 0}.le p{margin:6px 0;font-size:15px;white-space:normal}.lh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mute)}.lh time{margin-left:auto}.lt{font-weight:700;color:var(--ink)}
+.log{margin:8px 0}.le{border-left:3px solid var(--or);background:var(--card);border-radius:0 10px 10px 0;padding:10px 12px;margin:10px 0}.le p{margin:6px 0;font-size:15px;white-space:normal}.lh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mute)}.lh time{margin-left:auto}.lt{font-weight:700;color:var(--ink)}
 .le small{display:block;color:var(--accd);font-size:13px}.lnk{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:13px;padding:6px 0;cursor:pointer;min-height:32px}
 .late{color:var(--red);font-weight:700}.nxt{color:var(--accd);font-weight:700}.dang{color:var(--red)!important;border-color:var(--red)!important}
 @media(max-width:860px){h1{font-size:22px!important}#top{padding:10px 14px 8px!important}.leaflet-control-attribution{font-size:9px;max-width:70%}#mode{padding:12px 16px 0;position:sticky;top:0;z-index:5;background:var(--bg);padding-bottom:8px}#top .sub{display:none}#map{height:62vh}}
@@ -165,6 +165,7 @@ a{color:inherit}
 .steps{padding-left:20px;line-height:1.5}.steps li{margin:6px 0}pre.code{max-height:220px;overflow:auto;font-size:11px;background:#1c1c1a;color:#f6f5f0;padding:10px;border-radius:8px;white-space:pre}
 #body .btn{font-weight:600}#body .btn.big{font-weight:700}
 .wch{width:100%;height:auto;margin-top:8px}.wlg{display:flex;gap:12px;font-size:12px;color:var(--mute);margin:4px 0}.wlg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}.wxh select{margin-left:auto;font-size:15px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:#fff}.zone.ag>span:nth-child(2){cursor:pointer}.cp{width:100%;font-size:13px;margin-top:6px}
+.btn.g{color:var(--ink)}#mode button[aria-pressed=true],.ftabs button[aria-pressed=true],.unb[aria-pressed=true],.stb[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}.fdet>summary,.msel>summary::after{color:var(--ink)}h3{color:var(--accd)}a{color:var(--blue)}.btn{color:#fff}.btn.g,.btn.g:visited{color:var(--ink)}
 #top{padding-top:max(14px,env(safe-area-inset-top))!important}#dbar{bottom:max(16px,env(safe-area-inset-bottom))}
 </style>
 </head>
@@ -226,7 +227,7 @@ lar:{n:'Laredo y Zapata',c:'#ff7ad9',hub:'Laredo',h:[27.5306,-99.4803],towns:'La
  crops:['Cebolla|10-12|3-5','Melón y sandía|2-3|5-6','Hortalizas de hoja|9-11|12-3'],
  txt:'Cebolla y melón con riego del río Bravo. Laredo es la mayor aduana terrestre del país, con mucho tránsito de frutas y verduras de México. La superficie por condado no se publica aquí por confidencialidad.',
  ir:'Bombeo del río Bravo; goteo en cebolla.'},
-hp:{n:'Altas Planicies',c:'#ffd60a',hub:'Plainview',h:[34.185,-101.707],towns:'Dalhart, Hereford, Friona, Plainview, Floydada, Muleshoe, Lubbock, Brownfield, Seminole',rel:'Alta',
+hp:{n:'Altas Planicies',c:'#ff8c1a',hub:'Plainview',h:[34.185,-101.707],towns:'Dalhart, Hereford, Friona, Plainview, Floydada, Muleshoe, Lubbock, Brownfield, Seminole',rel:'Alta',
  crops:['Papa (Dalhart, Springlake)|4-5|8-10','Cebolla|3-4|7-9','Calabaza de Halloween (Floydada)|6|9-10','Sandía|5|8-9','Elote|4-5|7-8','*Algodón|5-6|10-12','*Maíz|4-5|9-10','*Sorgo|5-6|10-11','*Trigo de invierno|9-11|6-7','*Cacahuate (Gaines)|5|9-10'],
  txt:'La región agrícola más grande de Texas por superficie. Además de algodón y granos, concentra papa, cebolla, calabaza y sandía de verano con riego por pivote del acuífero Ogallala.',
  ir:'Pivote central y goteo subsuperficial con agua del acuífero Ogallala; gran parte de temporal.'},
@@ -340,7 +341,7 @@ for(const d of Object.values(DIST))L.geoJSON({type:'Feature',geometry:{type:d.t,
 const ctyL=L.layerGroup();
 const ctyS={};for(const k in STN)ctyS[k]=L.layerGroup();
 for(const c of CTY)L.geoJSON({type:'Feature',geometry:{type:c.t,coordinates:c.g}},{style:{color:'#fff',weight:.5,opacity:.4,fill:false},interactive:false}).addTo(ctyS[c.st]);
-const stL=L.layerGroup().addTo(map);for(const s of MXS)L.geoJSON({type:'Feature',geometry:{type:s.t,coordinates:s.g}},{style:{color:'#ffd60a',weight:1.6,opacity:.75,fill:false},interactive:false}).addTo(stL);
+const stL=L.layerGroup().addTo(map);for(const s of MXS)L.geoJSON({type:'Feature',geometry:{type:s.t,coordinates:s.g}},{style:{color:'#ff8c1a',weight:1.6,opacity:.75,fill:false},interactive:false}).addTo(stL);
 function applyST(){for(const k in STN){ctyL.removeLayer(ctyS[k]);if(STV[k])ctyL.addLayer(ctyS[k])}
  for(const c of CTY){const g=cpoly[c.n];if(!g)continue;if(STV[c.st])ctyFill.addLayer(g);else ctyFill.removeLayer(g)}}
 ctyL.addTo(map);
@@ -374,9 +375,9 @@ for(const c of C)L.circleMarker([c[1],c[2]],{radius:3,color:'#fff',weight:1,fill
 const rings=L.layerGroup(),origin=L.layerGroup().addTo(map),hubs=L.layerGroup().addTo(map);
 function drawO(){origin.clearLayers();rings.clearLayers();hubs.clearLayers();
  L.circleMarker(O.ll,{radius:11,color:'#fff',weight:3,fillColor:'#e5172f',fillOpacity:1}).bindTooltip(esc(O.n),{permanent:true,direction:'right',className:'hubl ori',offset:[12,0]}).addTo(origin);
- if(isFinite(maxD))L.circle(O.ll,{radius:maxD*1000,color:'#ffd60a',weight:2.5,fillColor:'#ffd60a',fillOpacity:.05,interactive:false}).addTo(origin);
+ if(isFinite(maxD))L.circle(O.ll,{radius:maxD*1000,color:'#ff8c1a',weight:2.5,fillColor:'#ff8c1a',fillOpacity:.05,interactive:false}).addTo(origin);
  const steps=miles?[100,200,300,400,500]:[150,300,450,600,750];
- for(const s of steps){const km=miles?s/KM:s;L.circle(O.ll,{radius:km*1000,color:'#ffd60a',weight:1,opacity:.6,fill:false,dashArray:'2 6',interactive:false}).addTo(rings);
+ for(const s of steps){const km=miles?s/KM:s;L.circle(O.ll,{radius:km*1000,color:'#ff8c1a',weight:1,opacity:.6,fill:false,dashArray:'2 6',interactive:false}).addTo(rings);
   L.tooltip({permanent:true,direction:'center',className:'ring'}).setLatLng([O.ll[0]+km/111.2,O.ll[1]]).setContent(s+(miles?' mi':' km')).addTo(rings)}
  for(const z of list.filter(z=>STV[z.st]))L.circleMarker(z.h,{radius:8,color:'#fff',weight:2.5,fillColor:z.c,fillOpacity:1}).bindTooltip(esc(z.hub)+' · '+big(z.km),{permanent:true,direction:'right',className:'hubl',offset:[9,0]}).on('click',e=>{L.DomEvent.stopPropagation(e);show(z.k,false)}).addTo(hubs)}
 // empresas
@@ -549,7 +550,7 @@ const RL=['Prospecto','Cliente'],AC=['Activo','Inactivo'],CT=['Productor','Empac
 const col=a=>a.ac==='Inactivo'?'#8a8a84':a.r==='Cliente'?'#13853b':'#1f6feb';const STC={};
 const rtag=a=>`<span class="stg" style="border-color:${col(a)};color:${col(a)}">${esc(a.r||'Prospecto')}${a.ac==='Inactivo'?' · inactivo':''}</span>`;let FL='';
 const TY=['Visita','Llamada','Mensaje','Muestra / ensayo','Cotización','Pedido','Nota'];
-const ZPAL=['#ffd60a','#7cf06b','#ff7ad9','#4fd1e0','#ff9f7a','#b5e853','#c49bff','#ff4fa0','#5ad1ff','#ffa62b'];
+const ZPAL=['#ff8c1a','#7cf06b','#ff7ad9','#4fd1e0','#ff9f7a','#b5e853','#c49bff','#ff4fa0','#5ad1ff','#ffa62b'];
 const zcol=c=>{let h=0;for(const ch of String(c||''))h=(h*31+ch.charCodeAt(0))>>>0;return ZPAL[h%ZPAL.length]};
 // área geodésica en acres
 const acres=g=>{if(!g||g.length<3)return 0;const R=6378137,r=Math.PI/180;let s=0;for(let i=0;i<g.length;i++){const a=g[i],b=g[(i+1)%g.length];s+=(b[1]-a[1])*r*(2+Math.sin(a[0]*r)+Math.sin(b[0]*r))}return Math.abs(s*R*R/2)/4046.856};
@@ -582,12 +583,12 @@ function updBar(){if(!drawing){bar.hidden=true;return}bar.hidden=false;
  const w=drawing.k==='z'?'la zona de cultivo':'el contorno del área';
  const len=pts.reduce((t,p,i)=>i?t+hav(pts[i-1],p)*1000:0,0),fm=fmLen;
  bar.innerHTML=drawing.k==='m'?`<p><b>Medir</b> · toca el mapa para agregar puntos; arrastra un punto para moverlo</p><p style="font-size:16px"><b>${fm(len)}</b>${pts.length>2?` · superficie <b>${fmA(acres(pts))}</b> (${AU==='ha'?na(acres(pts))+' acres':(acres(pts)*0.404686).toFixed(2)+' ha'}) · perímetro ${fm(len+hav(pts[pts.length-1],pts[0])*1000)}`:''}</p><div class="pb"><button class="btn g" data-d="gps">Punto en mi ubicación</button><button class="btn g" data-d="undo"${pts.length?'':' disabled'}>Deshacer</button><button class="btn g" data-d="lu">${LU==='m'?'Ver pies':'Ver metros'}</button><button class="btn g" data-d="au">${AU==='ha'?'Ver acres':'Ver hectáreas'}</button><button class="btn" data-d="x">Salir</button></div>`:drawing.k==='p'?`<p><b>Toca el mapa</b> donde está el ${drawing.r==='Cliente'?'cliente':'prospecto'} (su oficina, bodega o rancho)</p><div class="pb"><button class="btn g" data-d="gps">Usar mi ubicación</button><button class="btn g" data-d="x">Cancelar</button></div>`:`<p><b>${pts.length?pts.length+' punto'+(pts.length>1?'s':''):'Toca el mapa'}</b> · marca ${w} punto por punto${pts.length>2?' · '+fmA(acres(pts)):''}</p><div class="pb"><button class="btn g" data-d="gps">Punto en mi ubicación</button><button class="btn g" data-d="undo"${pts.length?'':' disabled'}>Deshacer</button><button class="btn g" data-d="x">Cancelar</button><button class="btn" data-d="ok"${pts.length>2?'':' disabled'}>Terminar</button></div>`;
- DL.clearLayers();if(pts.length&&drawing.k==='m'){L.polyline(pts,{renderer:rD,color:'#ffd60a',weight:3,interactive:false}).addTo(DL);if(pts.length>2)L.polygon(pts,{renderer:rD,stroke:false,fillColor:'#ffd60a',fillOpacity:.2,interactive:false}).addTo(DL)}
- if(pts.length){L.polygon(drawing.k==='m'?[]:pts,{renderer:rD,color:'#fff',weight:2.5,dashArray:'5 5',fillColor:drawing.k==='z'?'#ffd60a':'#00e5ff',fillOpacity:.25,interactive:false}).addTo(DL);
+ DL.clearLayers();if(pts.length&&drawing.k==='m'){L.polyline(pts,{renderer:rD,color:'#ff8c1a',weight:3,interactive:false}).addTo(DL);if(pts.length>2)L.polygon(pts,{renderer:rD,stroke:false,fillColor:'#ff8c1a',fillOpacity:.2,interactive:false}).addTo(DL)}
+ if(pts.length){L.polygon(drawing.k==='m'?[]:pts,{renderer:rD,color:'#fff',weight:2.5,dashArray:'5 5',fillColor:drawing.k==='z'?'#ff8c1a':'#00e5ff',fillOpacity:.25,interactive:false}).addTo(DL);
   }
  if(!dragI)drawMarks()}
 function drawMarks(){DM.clearLayers();if(!drawing||drawing.k==='p')return;
- pts.forEach((p,i)=>{const big=!i&&drawing.k!=='m';const mk=L.marker(p,{pane:'drawp',draggable:true,autoPan:true,keyboard:false,icon:L.divIcon({className:'vtx',iconSize:[34,34],html:'<i style="'+(big?'width:16px;height:16px;background:#ffd60a':'width:12px;height:12px;background:#fff')+'"></i>'})});
+ pts.forEach((p,i)=>{const big=!i&&drawing.k!=='m';const mk=L.marker(p,{pane:'drawp',draggable:true,autoPan:true,keyboard:false,icon:L.divIcon({className:'vtx',iconSize:[34,34],html:'<i style="'+(big?'width:16px;height:16px;background:#ff8c1a':'width:12px;height:12px;background:#fff')+'"></i>'})});
   mk.on('dragstart',()=>{dragI=true;map.getContainer().classList.add('dragging-v')}).on('drag',e=>{const q=e.target.getLatLng();pts[i]=[q.lat,q.lng];updBar()}).on('dragend',()=>{dragI=false;map.getContainer().classList.remove('dragging-v');updBar()})
    .on('click',e=>{L.DomEvent.stopPropagation(e);if(!i&&drawing&&drawing.k!=='m'&&pts.length>2)finish()}).addTo(DM)})}
 function addPt(ll){if(drawing&&drawing.k==='p'){pts=[ll];finish();return}if(drawing&&drawing.k==='m'){pts.push(ll);updBar();return}if(pts.length>2&&map.latLngToContainerPoint(pts[0]).distanceTo(map.latLngToContainerPoint(ll))<22){finish();return}pts.push(ll);updBar()}
