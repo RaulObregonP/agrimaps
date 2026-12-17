@@ -169,7 +169,7 @@ a{color:inherit}
 .tug{display:inline-flex;gap:4px;margin-left:auto}.tug .unb{padding:6px 14px;min-height:0;font-size:16px}
 [hidden]{display:none!important}
 .cht{font-weight:700;font-size:15px;margin:14px 0 0}.wch .ax{font-size:10px;fill:#6b6b63}.glo{margin-top:10px;font-size:15px}.glo summary{font-weight:700;cursor:pointer;color:var(--blue)}.glo li{margin:6px 0}
-.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);background:#1b1b18;color:#fff;padding:10px 14px;border-radius:12px;font-size:15px;z-index:3000;max-width:86vw;box-shadow:0 4px 14px #0004}.s2box{background:#fff;border-radius:12px;padding:8px 10px;box-shadow:0 2px 10px #0003;max-width:240px;font-size:14px;display:grid;gap:4px}.s2box select{font-size:15px;padding:4px;border-radius:8px;border:1px solid #ccc;max-width:100%;min-width:0}.s2r{display:grid;grid-template-columns:auto 1fr;gap:6px}.s2box small{color:#666}.s2g{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,#a50026,#f46d43,#fee08b,#a6d96a,#1a9850,#006837)}#top{padding-top:max(14px,env(safe-area-inset-top))!important}#dbar{bottom:max(16px,env(safe-area-inset-bottom))}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);background:#1b1b18;color:#fff;padding:10px 14px;border-radius:12px;font-size:15px;z-index:3000;max-width:86vw;box-shadow:0 4px 14px #0004}.s2box{background:#fff;border-radius:12px;padding:8px 10px;box-shadow:0 2px 10px #0003;max-width:240px;font-size:14px;display:grid;gap:4px}.s2box select{font-size:15px;padding:4px;border-radius:8px;border:1px solid #ccc;max-width:100%;min-width:0}.s2r{display:grid;grid-template-columns:auto 1fr;gap:6px}.s2box small{color:#666}.s2g{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,#a50026,#f46d43,#fee08b,#a6d96a,#1a9850,#006837)}.s2g.m{background:linear-gradient(90deg,#8c510a,#d8b365,#f6e8c3,#c7eae5,#5ab4ac,#01665e)}#top{padding-top:max(14px,env(safe-area-inset-top))!important}#dbar{bottom:max(16px,env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -328,7 +328,7 @@ const SL=L.GridLayer.extend({createTile(c,done){const cv=document.createElement(
  if(!e){setTimeout(()=>done(null,cv));return cv}
  const k=512>>d,sx=e[1]*512+(c.x&((1<<d)-1))*k,sy=e[2]*512+(c.y&((1<<d)-1))*k;
  pack(o.dir+'p'+e[0]+'.jpg').then(im=>{const g=cv.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,sx,sy,k,k,0,0,512,512);done(null,cv)}).catch(()=>done(null,cv));return cv}});
-const esri=ESRI_KEY?L.tileLayer('https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token='+ESRI_KEY,{maxZoom:22,maxNativeZoom:19,attribution:'Imagen: Esri, Maxar, Earthstar Geographics'}).addTo(map):null;const naip=null;if(esri){const bk=localStorage.getItem('agtx-base');if(bk==='s2'){map.removeLayer(esri)}else{map.removeLayer(sat)}map.on('baselayerchange',e=>localStorage.setItem('agtx-base',e.layer===sat?'s2':'esri'));const z2=()=>{if(map.getZoom()>=14&&map.hasLayer(sat)){map.removeLayer(sat);esri.addTo(map);localStorage.setItem('agtx-base','esri');const t=document.createElement('div');t.className='toast';t.textContent='De cerca cambié a Esri: Sentinel-2 solo sirve para vista general (10 m por pixel).';document.body.appendChild(t);setTimeout(()=>t.remove(),5000)}};map.on('zoomend',z2);setTimeout(z2,500)}
+const esri=ESRI_KEY?L.tileLayer('https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token='+ESRI_KEY,{maxZoom:22,maxNativeZoom:19,attribution:'Imagen: Esri, Maxar, Earthstar Geographics'}).addTo(map):null;const naip=null;if(esri)map.removeLayer(sat);
 sat.on('load',()=>document.getElementById('load')?.remove());setTimeout(()=>document.getElementById('load')?.remove(),6000);
 map.createPane('crop').style.zIndex=360;map.createPane('cty').style.zIndex=350;
 const crop=L.tileLayer('crop/{z}/{x}/{y}.png',{pane:'crop',tileSize:512,zoomOffset:-1,minZoom:5,maxZoom:22,maxNativeZoom:9,errorTileUrl:blank,bounds:[[21.7,-109.3],[36.8,-93.2]]});
@@ -427,18 +427,18 @@ const S2=(()=>{const SV='https://sentinel.arcgis.com/arcgis/rest/services/Sentin
  const ESRI_FROM=Date.now()-13.5*30.4*864e5;
  const rule=()=>sel.s==='e'?{mosaicMethod:'esriMosaicAttribute',sortField:'acquisitiondate',sortValue:sel.d.replace(/-/g,'/'),ascending:true,where:"acquisitiondate >= timestamp '"+sel.d+" 00:00:00' AND acquisitiondate <= timestamp '"+sel.d+" 23:59:59'"}
   :{mosaicMethod:'esriMosaicAttribute',sortField:'acquisitiondate',sortValue:'2099/12/31',ascending:true,where:"cloudcover <= 0.1 AND acquisitiondate >= timestamp '"+new Date(Date.now()-120*864e5).toISOString().slice(0,10)+" 00:00:00'"};
- const PCQ={rgb:'assets=visual&asset_bidx=visual%7C1%2C2%2C3&nodata=0',ndvi:'expression='+encodeURIComponent('(B08-B04)/(B08+B04)')+'&asset_as_band=true&rescale=-1%2C1&colormap_name=rdylgn&nodata=0'};
+ const PCQ={rgb:'assets=visual&asset_bidx=visual%7C1%2C2%2C3&nodata=0',ndmi:'expression='+encodeURIComponent('(B08-B11)/(B08+B11)')+'&asset_as_band=true&rescale=-0.4%2C0.6&colormap_name=brbg&nodata=0',ndvi:'expression='+encodeURIComponent('(B08-B04)/(B08+B04)')+'&asset_as_band=true&rescale=-1%2C1&colormap_name=rdylgn&nodata=0'};
  const T=L.TileLayer.extend({getTileUrl(c){if(sel.s==='p')return PC+'/data/v1/item/tiles/WebMercatorQuad/'+c.z+'/'+c.x+'/'+c.y+'@1x?collection=sentinel-2-l2a&item='+encodeURIComponent(sel.i)+'&format=png&'+PCQ[this.options.k];
   const ts=this.getTileSize(),nw=c.scaleBy(ts),se=nw.add(ts),a=L.CRS.EPSG3857.project(this._map.unproject(nw,c.z)),b=L.CRS.EPSG3857.project(this._map.unproject(se,c.z));
   return SV+'/exportImage?bbox='+[a.x,b.y,b.x,a.y].map(v=>v.toFixed(1)).join(',')+'&bboxSR=3857&imageSR=3857&size='+ts.x+','+ts.y+'&format=jpgpng&f=image&renderingRule='+encodeURIComponent(JSON.stringify({rasterFunction:this.options.rf}))+'&mosaicRule='+encodeURIComponent(JSON.stringify(rule()))}});
  map.createPane('s2Pane');map.getPane('s2Pane').style.zIndex=250;
  const opt={minZoom:9,maxZoom:22,maxNativeZoom:16,pane:'s2Pane',attribution:'Sentinel-2: Copernicus/ESA vía Esri y Microsoft Planetary Computer'};
- const rgb=new T('',Object.assign({rf:'Natural Color with DRA',k:'rgb'},opt)),ndvi=new T('',Object.assign({rf:'NDVI Colormap',k:'ndvi',opacity:.85},opt));
+ const rgb=new T('',Object.assign({rf:'Natural Color with DRA',k:'rgb'},opt)),ndvi=new T('',Object.assign({rf:'NDVI Colormap',k:'ndvi',opacity:.85},opt)),ndmi=new T('',Object.assign({rf:'NDMI Colorized',k:'ndmi',opacity:.85},opt));
  const Y0=2022,YN=new Date().getFullYear();let yr=YN;
  const box=L.control({position:'topright'});box.onAdd=()=>{const d=L.DomUtil.create('div','s2box');L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
   let yo='';for(let y=YN;y>=Y0;y--)yo+=`<option value="${y}">${y}</option>`;
   d.innerHTML='<b>Imagen Sentinel-2</b><div class="s2r"><select id="s2y" aria-label="Año">'+yo+'</select><select id="s2d" aria-label="Fecha"><option value="">Más reciente con pocas nubes</option></select></div><small id="s2m"></small><div id="s2lg" hidden><span class="s2g"></span><small>Bajo vigor · Alto vigor</small></div>';return d};
- const on=()=>map.hasLayer(rgb)||map.hasLayer(ndvi);let qt=null,shown=false,qn=0;
+ const on=()=>map.hasLayer(rgb)||map.hasLayer(ndvi)||map.hasLayer(ndmi);let qt=null,shown=false,qn=0;
  async function esriD(c,t0,t1){const D={};if(t1<ESRI_FROM)return D;t0=Math.max(t0,ESRI_FROM);
   const j=await fetch(SV+'/query?where='+encodeURIComponent('cloudcover <= 0.6')+'&geometry='+c.lng.toFixed(5)+','+c.lat.toFixed(5)+'&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&time='+Math.round(t0)+','+Math.round(t1)+'&outFields=acquisitiondate,cloudcover&returnGeometry=false&orderByFields='+encodeURIComponent('acquisitiondate DESC')+'&resultRecordCount=400&f=json').then(r=>r.json());
   for(const f of j.features||[]){const a=f.attributes,k=new Date(a.acquisitiondate).toISOString().slice(0,10),cc=a.cloudcover*100;if(!(k in D)||cc<D[k].c)D[k]={s:'e',c:cc}}return D}
@@ -454,24 +454,25 @@ const S2=(()=>{const SV='https://sentinel.arcgis.com/arcgis/rest/services/Sentin
   if(g)h+='</optgroup>';el.innerHTML=h;
   m.textContent=ks.length?ks.length+' fechas en '+yr+'. Pasa cada ~5 días, 10 m por pixel.':(E==null&&P==null?'No se pudieron consultar las fechas.':'Sin imágenes en '+yr+' aquí.')}
  function sync(){if(on()){if(!shown){box.addTo(map);shown=true;const y=document.getElementById('s2y');y.value=yr;y.onchange=()=>{yr=+y.value;dates()};
-   document.getElementById('s2d').onchange=e=>{const v=e.target.value.split('|');sel=v.length>1?{s:v[0],d:v[1],i:v[2]}:{s:'',d:'',i:''};rgb.redraw();ndvi.redraw()}}
-  document.getElementById('s2lg').hidden=!map.hasLayer(ndvi);dates()}else if(shown){box.remove();shown=false}}
- map.on('overlayadd overlayremove',e=>{if(e.layer===rgb||e.layer===ndvi)setTimeout(sync,0)});
+   document.getElementById('s2d').onchange=e=>{const v=e.target.value.split('|');sel=v.length>1?{s:v[0],d:v[1],i:v[2]}:{s:'',d:'',i:''};rgb.redraw();ndvi.redraw();ndmi.redraw()}}
+  const lg=document.getElementById('s2lg');lg.hidden=!(map.hasLayer(ndvi)||map.hasLayer(ndmi));lg.querySelector('small').textContent=map.hasLayer(ndmi)?'Seco · Húmedo':'Bajo vigor · Alto vigor';lg.querySelector('.s2g').className='s2g'+(map.hasLayer(ndmi)?' m':'');dates()}else if(shown){box.remove();shown=false}}
+ map.on('layeradd layerremove',e=>{if(e.layer===rgb||e.layer===ndvi||e.layer===ndmi)setTimeout(sync,0)});
  map.on('moveend',()=>{if(!on())return;clearTimeout(qt);qt=setTimeout(dates,700)});
- return{rgb,ndvi}})();
+ return{rgb,ndvi,ndmi}})();
 const WB=(()=>{const CF='https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json';let rel=null,list=null;try{rel=localStorage.getItem('agtx-wb')}catch(e){}
  map.createPane('wbPane');map.getPane('wbPane').style.zIndex=240;
- const lay=L.tileLayer('',{pane:'wbPane',maxZoom:22,maxNativeZoom:19,attribution:'Imagen histórica: Esri World Imagery Wayback'});
- const url=()=>'https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/'+rel+'/{z}/{y}/{x}';
- const box=L.control({position:'topright'});box.onAdd=()=>{const d=L.DomUtil.create('div','s2box');L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);d.innerHTML='<b>Imagen histórica (alta resolución)</b><select id="wbd" aria-label="Versión"><option>Cargando versiones…</option></select><small>Cada versión es la foto de Esri publicada en esa fecha. Si se ve igual que otra, no hubo vuelo nuevo en esta zona.</small>';return d};
+ const BL='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';const WT=L.TileLayer.extend({getTileUrl(c){return rel?'https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/'+rel+'/'+c.z+'/'+c.y+'/'+c.x:BL}});
+ const lay=new WT('',{pane:'wbPane',maxZoom:22,maxNativeZoom:19,attribution:'Imagen histórica: Esri World Imagery Wayback'});
+  const box=L.control({position:'topright'});box.onAdd=()=>{const d=L.DomUtil.create('div','s2box');L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);d.innerHTML='<b>Imagen alta resolución · versión</b><select id="wbd" aria-label="Versión"><option>Cargando versiones…</option></select><small>Cada versión es la foto de Esri publicada en esa fecha. Si se ve igual que otra, no hubo vuelo nuevo en esta zona.</small>';return d};
  async function load(){if(!list){try{const j=await fetch(CF).then(r=>r.json());list=Object.entries(j).map(([k,v])=>({k,d:(v.itemTitle.match(/(\d{4}-\d{2}-\d{2})/)||[])[1]})).filter(x=>x.d).sort((a,b)=>b.d.localeCompare(a.d))}catch(e){list=null}}
   const el=document.getElementById('wbd');if(!el)return;if(!list){el.innerHTML='<option>No se pudieron cargar las versiones</option>';return}
-  if(!rel||!list.some(x=>x.k===rel))rel=list[0].k;let g='',h='';for(const x of list){const y=x.d.slice(0,4);if(y!==g){if(g)h+='</optgroup>';h+=`<optgroup label="${y}">`;g=y}h+=`<option value="${x.k}"${x.k===rel?' selected':''}>${new Date(x.d+'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})}</option>`}
-  el.innerHTML=h+'</optgroup>';el.onchange=()=>{rel=el.value;try{localStorage.setItem('agtx-wb',rel)}catch(e){}lay.setUrl(url())};lay.setUrl(url())}
- map.on('overlayadd',e=>{if(e.layer===lay){box.addTo(map);load()}});map.on('overlayremove',e=>{if(e.layer===lay)box.remove()});
+  if(rel&&!list.some(x=>x.k===rel))rel='';let g='',h='<option value="">Actual (la más reciente)</option>';for(const x of list){const y=x.d.slice(0,4);if(y!==g){if(g)h+='</optgroup>';h+=`<optgroup label="${y}">`;g=y}h+=`<option value="${x.k}"${x.k===rel?' selected':''}>${new Date(x.d+'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})}</option>`}
+  el.innerHTML=h+'</optgroup>';el.onchange=()=>{rel=el.value;try{localStorage.setItem('agtx-wb',rel)}catch(e){}lay.redraw()};lay.redraw()}
+ map.on('layeradd',e=>{if(e.layer===lay){box.addTo(map);load()}});map.on('layerremove',e=>{if(e.layer===lay)box.remove()});
  return lay})();
 
-map.attributionControl.setPrefix(false);L.control.scale({imperial:true,metric:true}).addTo(map);L.control.layers(esri?{'Satélite detallado (Esri)':esri,'Sentinel-2 2025 (solo vista general)':sat}:null,Object.assign({'Imagen histórica alta resolución 2014–hoy (Esri)':WB,'Imagen reciente Sentinel-2 (elige fecha)':S2.rgb,'Vigor del cultivo NDVI (Sentinel-2)':S2.ndvi},REF?{'Nombres de ciudades y lugares':REF.c,'Ríos y agua':REF.r,'Carreteras, caminos y brechas':REF.w}:{},{'Zonas hortícolas':zones,'Tierras de cultivo (satélite)':crop,'Condados y municipios (límites)':ctyL,'Estados de México (límites)':stL,'Distritos agrícolas USDA':usda,'Ciudades':cities,'Anillos de distancia':rings,'Empacadores y embarcadores':BL.e,'Semillas e insumos':BL.s,'Cooperativas y tiendas agrícolas':BL.d,'Compradores y procesadores':BL.c,'Prospectos Ahern':BL.p}),{collapsed:true,position:'topright'}).addTo(map);
+map.attributionControl.setPrefix(false);L.control.scale({imperial:true,metric:true}).addTo(map);const VW={'Imagen histórica alta resolución (Esri)':WB,'Imagen reciente Sentinel-2 (elige fecha)':S2.rgb,'Vigor del cultivo NDVI (Sentinel-2)':S2.ndvi,'Humedad del cultivo NDMI (Sentinel-2)':S2.ndmi};{let vk=localStorage.getItem('agtx-view');if(!VW[vk])vk=Object.keys(VW)[0];VW[vk].addTo(map);map.on('baselayerchange',e=>{for(const k in VW)if(VW[k]===e.layer)localStorage.setItem('agtx-view',k)})}
+L.control.layers(esri?VW:null,Object.assign({},REF?{'Nombres de ciudades y lugares':REF.c,'Ríos y agua':REF.r,'Carreteras, caminos y brechas':REF.w}:{},{'Zonas hortícolas':zones,'Tierras de cultivo (satélite)':crop,'Condados y municipios (límites)':ctyL,'Estados de México (límites)':stL,'Distritos agrícolas USDA':usda,'Ciudades':cities,'Anillos de distancia':rings,'Empacadores y embarcadores':BL.e,'Semillas e insumos':BL.s,'Cooperativas y tiendas agrícolas':BL.d,'Compradores y procesadores':BL.c,'Prospectos Ahern':BL.p}),{collapsed:true,position:'topright'}).addTo(map);
 
 const lz=()=>map.getContainer().classList.toggle('lowz',map.getZoom()<(innerWidth<600?6.5:5.5));map.on('zoomend',lz);lz();
 // popups
