@@ -523,7 +523,7 @@ function updBar(){if(!drawing){bar.hidden=true;return}bar.hidden=false;
 function addPt(ll){if(drawing&&drawing.k==='p'){pts=[ll];finish();return}if(drawing&&drawing.k==='m'){pts.push(ll);updBar();return}if(pts.length>2&&map.latLngToContainerPoint(pts[0]).distanceTo(map.latLngToContainerPoint(ll))<22){finish();return}pts.push(ll);updBar()}
 bar.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=b.dataset.d;
  if(d==='undo'){pts.pop();updBar()}else if(d==='x'){endDraw()}else if(d==='ok'){finish()}
- else if(d==='gps'){b.textContent='Buscando GPS…';locate(ll=>{addPt(ll);map.panTo(ll)},()=>{b.textContent='GPS no disponible'})}});
+ else if(d==='gps'){b.textContent='Buscando GPS…';locate(ll=>{addPt(ll);map.panTo(ll)},m=>{b.textContent=m||'GPS no disponible'})}});
 function finish(){if(pts.length<(drawing&&drawing.k==='p'?1:3))return;const g=pts.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6)]),d=drawing;endDraw();
  if(d.k==='a'||d.k==='p'){const id=uid(),t=Date.now();S.a[id]={id,n:'',f:'',c:'',p:'',r:d.r||'Prospecto',ty:'Productor',ac:'Activo',s:'Primer contacto',g,z:[],t,u:t};put(id);selA=id;editA=true;setMode('f')}
  else if(d.k==='r'){const a=S.a[d.a];a.g=g;a.u=Date.now();put(a.id);selA=a.id;setMode('f')}
@@ -531,9 +531,9 @@ function finish(){if(pts.length<(drawing&&drawing.k==='p'?1:3))return;const g=pt
  if(innerWidth<=860)document.querySelector(d.k==='z'?'form.zf':'aside')?.scrollIntoView({block:'start',behavior:'smooth'})}
 // GPS
 let meL=null;
-function locate(ok,no){if(!navigator.geolocation){no&&no();return}navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];
- if(meL)meL.remove();meL=L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#1f6feb',fillOpacity:1,interactive:false,pane:'drawp'}).addTo(map);ok(ll)},()=>no&&no(),{enableHighAccuracy:true,timeout:15000,maximumAge:10000})}
-let watch=null,meAcc=null;
+function locate(ok,no){if(!navigator.geolocation){no&&no('Este navegador no da ubicación');return}navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];
+ if(meL)meL.remove();meL=L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#1f6feb',fillOpacity:1,interactive:false,pane:'drawp'}).addTo(map);ok(ll)},e=>no&&no(e.code===1?'Permiso de ubicación negado':'Sin señal GPS, intenta de nuevo'),{enableHighAccuracy:true,timeout:20000,maximumAge:10000})}
+let watch=null,meAcc=null;function alertBar(t){let d=document.getElementById('gmsg');if(!d){d=document.createElement('div');d.id='gmsg';d.style.cssText='position:absolute;left:10px;right:10px;top:10px;z-index:1001;background:#fff;border-radius:12px;padding:10px 40px 10px 12px;box-shadow:0 4px 18px rgba(0,0,0,.3);font-size:14px;max-width:520px;margin:0 auto';document.getElementById('map').appendChild(d);d.onclick=()=>d.remove()}d.textContent=t+'  (toca para cerrar)'}
 const LocC=L.Control.extend({options:{position:'topleft'},onAdd(){const d=L.DomUtil.create('div','leaflet-bar');d.innerHTML='<a href="#" role="button" title="Mi ubicación en vivo" aria-label="Mi ubicación" style="font-size:18px;line-height:30px">◎</a>';const a=d.firstChild;
  L.DomEvent.disableClickPropagation(d);a.onclick=e=>{e.preventDefault();
   if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null;a.style.background='';a.style.color='';return}
@@ -543,7 +543,7 @@ const LocC=L.Control.extend({options:{position:'topleft'},onAdd(){const d=L.DomU
    if(meL)meL.setLatLng(ll);else meL=L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#1f6feb',fillOpacity:1,interactive:false,pane:'drawp'}).addTo(map);
    if(meAcc)meAcc.setLatLng(ll).setRadius(p.coords.accuracy);else meAcc=L.circle(ll,{radius:p.coords.accuracy,color:'#1f6feb',weight:1,fillOpacity:.12,interactive:false,pane:'drawp'}).addTo(map);
    if(first){first=false;map.flyTo(ll,Math.max(map.getZoom(),16),{duration:.6})}},
-   err=>{a.style.background='';a.style.color='';a.textContent='✕';a.title=err.code===1?'Permiso de ubicación negado':'Ubicación no disponible';watch=null},{enableHighAccuracy:true,maximumAge:5000,timeout:20000})};return d}});
+   err=>{a.style.background='';a.style.color='';a.textContent='✕';a.title=err.code===1?'Permiso de ubicación negado':'Ubicación no disponible';watch=null;if(err.code===1)alertBar('Permite la ubicación: Ajustes del iPhone → Privacidad → Localización → Sitios web de Safari → Al usar la app. Luego en Safari toca aA → Configuración del sitio → Ubicación → Permitir.')},{enableHighAccuracy:true,maximumAge:5000,timeout:20000})};return d}});
 new LocC().addTo(map);
 const MeaC=L.Control.extend({options:{position:'topleft'},onAdd(){const d=L.DomUtil.create('div','leaflet-bar');d.innerHTML='<a href="#" role="button" title="Medir distancia y superficie" aria-label="Medir" style="font-size:15px;line-height:30px">📏</a>';L.DomEvent.disableClickPropagation(d);d.firstChild.onclick=e=>{e.preventDefault();if(drawing)endDraw();else startDraw('m')};return d}});
 new MeaC().addTo(map);
