@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#f6f5f0">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Mapa Agrícola">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<title>Mapa agrícola de Texas</title>
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f6f5f0;--ink:#1c1c1a;--mute:#5d5d57;--line:#dad8d0;--plane:#ffffff;--acc:#ffcc00;--accd:#8a6d00;--red:#d0142a;--or:#f08a00;--card:#ffffff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow:hidden}
+#app{display:grid;grid-template-columns:minmax(0,1fr) 440px;grid-template-rows:auto minmax(0,1fr);height:100dvh}
+#top{grid-column:1/-1;padding:14px 20px 10px;border-bottom:1px solid var(--line)}
+h1{font-size:34px;line-height:1.04;margin:0;font-weight:800;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:15px;margin:4px 0 0;line-height:1.3}
+#months{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+#months::-webkit-scrollbar{display:none}
+button,select{font:inherit;color:var(--ink)}
+.chip{flex:none;font-size:16px;font-weight:500;background:none;border:1px solid var(--line);border-radius:10px;padding:0 16px;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.now{border-color:var(--red)}
+.msep{flex:none;width:1px;background:var(--line);margin:0 6px}.chip.ph[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#111}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #1f6feb;outline-offset:2px}
+#map{background:#dfe3dc;position:relative}
+aside{display:flex;flex-direction:column;border-left:1px solid var(--line);overflow:hidden;background:var(--bg)}
+#tabs{display:flex;gap:10px;padding:14px 20px 0;flex-wrap:wrap;align-items:center}
+.vlab{font-size:14px;color:var(--mut,#aaa)}.vsel{flex:1;min-width:0;font:700 17px inherit;font-family:inherit;color:var(--ink);background:var(--plane);border:1px solid var(--ink);border-radius:10px;min-height:48px;padding:0 12px;cursor:pointer}
+.tab{font-size:17px;font-weight:700;background:none;border:1px solid var(--line);border-radius:10px;padding:0 16px;min-height:48px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab.sat[aria-selected=true]{background:var(--acc);border-color:var(--acc)}
+#body{overflow-y:auto;overflow-x:hidden;padding:6px 20px 40px;flex:1}
+details.f{margin:12px 0 4px;border:1px solid var(--line);border-radius:10px;padding:0 12px}
+details.f summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500;color:var(--mute);font-size:15px}
+.cropc select{border-color:var(--acc)!important}.zone small.cz{color:var(--accd)}.stg{font-size:11px;font-weight:700;border:1px solid var(--mute);color:var(--mute);border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:2px}
+.fl{margin:14px 0 4px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.ctl.w>select,.ctl.w>.sts{grid-column:2/4}.sts{display:flex;flex-wrap:wrap;gap:6px}.stb{font-size:13px;font-weight:500;background:none;border:1px solid var(--line);border-radius:999px;padding:0 10px;min-height:34px;cursor:pointer;color:var(--mute)}.stb[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctl{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:8px;align-items:center;margin:0 0 10px;font-size:14px}
+select{font-size:16px;background:var(--plane);border:1px solid var(--line);border-radius:8px;min-height:42px;padding:0 8px;width:100%}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:36px}
+output{font-weight:700;font-size:14px;min-width:5.5em;text-align:right}
+.sbtn{font-size:14px;background:var(--plane);border:1px solid var(--line);border-radius:999px;padding:0 12px;min-height:40px;cursor:pointer}
+.sbtn[aria-pressed=true]{background:var(--acc);color:#111;border-color:var(--acc)}
+.intro{color:var(--mute);font-size:16px;margin:12px 0 6px}
+.tagH{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:13px;border-radius:6px;padding:1px 8px;vertical-align:1px}
+.tagM{display:inline-block;background:var(--or);color:#111;font-weight:700;font-size:13px;border-radius:6px;padding:1px 8px;vertical-align:1px}
+.zone{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0;border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left;cursor:pointer;min-height:64px}
+.zone b{font-weight:700;font-size:17px}
+.zone small{display:block;color:var(--mute);font-size:14px;line-height:1.3;margin-top:2px}
+.zone .d{text-align:right;font-weight:800;font-size:20px;line-height:1.1}
+.zone .d small{font-weight:400;font-size:13px}
+.zone.off{opacity:.33}
+.sq{width:14px;height:14px;border-radius:4px}
+.bar{height:6px;background:var(--or);margin:14px 0 0}
+h2{font-size:40px;line-height:1.02;margin:14px 0 6px;font-weight:800;letter-spacing:-.01em}
+h3{font-size:22px;margin:26px 0 10px;font-weight:800}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;margin:14px 0}
+.kpi{border-top:3px solid var(--ink);padding:10px 0 16px}
+.kpi b{display:block;font-size:40px;line-height:1.05;font-weight:800;letter-spacing:-.01em}
+.kpi span{font-size:15px;color:var(--mute);line-height:1.35;display:block;margin-top:4px}
+.cal{display:grid;grid-template-columns:7.6em minmax(0,1fr);gap:6px 8px;align-items:center}
+.mh{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;text-align:center;font-size:13px;color:var(--mute)}
+.mh .now{color:var(--red);font-weight:800}
+.trk{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;height:26px}
+.trk i{background:#e6e4dc;border-radius:3px}
+.trk i.h{background:var(--or)}
+.trk i.p{background:repeating-linear-gradient(135deg,var(--or) 0 4px,#fff 4px 7px);outline:1px solid var(--or);outline-offset:-1px}
+.trk i.ph{background:linear-gradient(90deg,var(--or) 50%,transparent 50%),repeating-linear-gradient(135deg,var(--or) 0 4px,#fff 4px 7px)}
+.trk i.now{outline:2px solid var(--red);outline-offset:-1px}
+.cn{font-size:15px;line-height:1.2}
+.cn.f{color:var(--mute)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin:12px 0}
+.leg i{display:inline-block;width:22px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.rows .r{display:grid;grid-template-columns:8em minmax(0,1fr);gap:8px;align-items:center;font-size:14px;margin:5px 0}
+.pbar{height:12px;background:var(--or);border-radius:2px;min-width:2px}
+.pm{font-size:13px;color:var(--mute)}
+.pb{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.btn{display:inline-flex;align-items:center;font:inherit;font-size:15px;font-weight:700;color:#111;background:var(--acc);border:0;border-radius:999px;padding:0 16px;min-height:42px;text-decoration:none;cursor:pointer}
+.btn.g{background:var(--plane);color:var(--ink);border:1px solid var(--line)}
+.co{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.co b{font-weight:700}
+.co small{display:block;color:var(--mute);font-size:13px}
+.co .pb{margin:6px 0 0}.co .btn{min-height:36px;font-size:13px;padding:0 12px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.stats div{background:var(--plane);border-radius:8px;padding:8px 10px}.stats span{display:block;font-size:12px;color:var(--mute)}.stats b{font-size:17px}
+details.more{margin:14px 0;border-top:1px solid var(--line)}details.more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mute)}
+.lg{margin:12px 0;padding:10px 12px;background:var(--plane);border-radius:8px}
+.lgr{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px}.lgr i{display:inline-block;width:14px;height:10px;margin-right:4px;border-radius:2px}
+.note{font-size:13px;color:var(--mute);margin-top:20px}
+a{color:inherit}
+.back{background:none;border:0;color:var(--mute);font-size:18px;font-weight:700;padding:10px 0;cursor:pointer;min-height:44px}
+.cp{width:100%;font-size:13px;margin-top:6px;background:var(--plane);color:var(--ink);border:1px solid var(--line)}
+.leaflet-container{font-family:inherit;background:#dfe3dc}
+.tag{background:#111;color:#fff;border:0;border-radius:4px;padding:2px 7px;font-size:13px;font-weight:500;box-shadow:none;white-space:nowrap}
+.tag::before{display:none}
+.hubl{background:none;border:0;box-shadow:none;color:#fff;font-size:15px;font-weight:700;text-shadow:0 0 4px #000,0 0 4px #000,0 0 2px #000;padding:0}
+.hubl::before{display:none}
+.lowz .hubl:not(.ori){display:none}
+.ring{background:none;border:0;box-shadow:none;color:var(--acc);font-size:12px;font-weight:700;text-shadow:0 0 3px #000,0 0 3px #000;padding:0}
+.ring::before{display:none}
+.pp .leaflet-popup-content-wrapper,.pp .leaflet-popup-tip{background:#fff;color:var(--ink)}
+.pp .leaflet-popup-content{font-size:14px;line-height:1.4;margin:12px}
+.pp .btn{min-height:36px;font-size:13px;padding:0 12px}
+.pp small{display:block;color:var(--mute)}
+.leaflet-control-layers{background:#fff;color:var(--ink)}
+.leaflet-bar a{background:#fff}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#333;font-size:15px;z-index:500;pointer-events:none}
+@media(max-width:860px){
+ body{overflow:auto}
+ #app{display:block;height:auto}
+ #top{padding:12px 16px 10px}
+ h1{font-size:30px}
+ #map{height:58vh}
+ aside{border-left:0;overflow:visible}
+ #tabs{padding:14px 16px 0}#body{padding:4px 16px 40px;overflow:visible}
+ h2{font-size:36px}.kpi b{font-size:34px}
+ .tab{font-size:15px;padding:0 12px}#tabs{gap:8px;flex-wrap:nowrap}.chip{padding:0 14px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#mode{display:flex;gap:6px;padding:12px 20px 0}#mode button{flex:1;font:700 16px inherit;font-family:inherit;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--plane);color:var(--ink);cursor:pointer}#mode button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#top{display:flex;align-items:flex-start;gap:12px}#top>div{flex:1}claude-header{flex:none}
+#dbar{position:absolute;left:10px;right:10px;bottom:16px;z-index:1000;background:#fff;color:var(--ink);border-radius:14px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.3);max-width:560px;margin:0 auto}#dbar p{margin:0 0 4px;font-size:14px}#dbar .pb{margin:6px 0 0}#dbar .btn{min-height:44px}.btn[disabled]{opacity:.4;cursor:default}
+#map.drawing{cursor:crosshair}#map.drawing .leaflet-container{cursor:crosshair}
+.btn.big{min-height:52px;font-size:17px;width:100%;justify-content:center}.fhead{margin:14px 0 6px}.empty{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}.empty p{margin:6px 0 0;color:var(--mute);font-size:15px}
+.ff{display:grid;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}.ff h3{margin:4px 0}.ff label{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:500}
+.ff input,.ff textarea,.ff select{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);background:#fff;border:1px solid #c9c7bf;border-radius:8px;min-height:44px;padding:8px 10px;width:100%}.ff textarea{resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fdat p{margin:4px 0;font-size:15px}
+.fz{cursor:pointer;border-radius:8px;padding:10px 8px}.fz.on{background:#fff6cc}
+.log{margin:8px 0}.le{border-left:3px solid var(--acc);background:var(--card);border-radius:0 10px 10px 0;padding:10px 12px;margin:10px 0}.le p{margin:6px 0;font-size:15px;white-space:normal}.lh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mute)}.lh time{margin-left:auto}.lt{font-weight:700;color:var(--ink)}
+.le small{display:block;color:var(--accd);font-size:13px}.lnk{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:13px;padding:6px 0;cursor:pointer;min-height:32px}
+.late{color:var(--red);font-weight:700}.nxt{color:var(--accd);font-weight:700}.dang{color:var(--red)!important;border-color:var(--red)!important}
+@media(max-width:860px){h1{font-size:22px!important}#top{padding:10px 14px 8px!important}.leaflet-control-attribution{font-size:9px;max-width:70%}#mode{padding:12px 16px 0;position:sticky;top:0;z-index:5;background:var(--bg);padding-bottom:8px}#top .sub{display:none}#map{height:62vh}}
+#top{padding-top:max(14px,env(safe-area-inset-top))!important}#dbar{bottom:max(16px,env(safe-area-inset-bottom))}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="top"><div>
+  <h1>Texas y noreste de México desde <span id="oname">San Antonio</span></h1>
+  <p class="sub">Imagen satelital Sentinel-2 · zonas hortícolas de Texas, Chihuahua, Coahuila, Nuevo León y Tamaulipas · distancias, cultivos y calendario</p>
+ </div></div>
+ <div id="map"><div id="load">Cargando imagen satelital…</div></div>
+ <aside>
+  <div id="mode" role="group" aria-label="Sección"><button id="mX" aria-pressed="true">Explorar</button><button id="mF" aria-pressed="false">Clientes y áreas</button></div>
+  <div id="body"></div>
+ </aside>
+</div>
+<script src="lib/leaflet.js"></script>
+<script src="districts.js"></script>
+<script src="counties.js"></script>
+<script src="countydata.js"></script>
+<script src="vegdata.js"></script>
+<script src="recent.js"></script>
+<script src="zones.js"></script>
+<script src="companies.js"></script>
+<script src="mx.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const MES=['E','F','M','A','M','J','J','A','S','O','N','D'],MESC=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const NOW=new Date().getMonth()+1;
+// Zonas hortícolas. Cultivo|siembra|cosecha (meses); prefijo * = cultivo extensivo (secundario)
+const Z={
+rgv:{n:'Valle del Río Grande',c:'#ff3b30',hub:'Weslaco',h:[26.159,-97.991],towns:'McAllen, Edinburg, Mission, Pharr, Weslaco, Harlingen, Raymondville, Rio Grande City',rel:'Alta',
+ crops:['Cebolla 1015|9-11|3-5','Repollo y col china|8-11|11-4','Hojas (cilantro, kale, mostaza)|9-12|11-4','Sandía|1-3|4-6','Melón|2-3|5-6','Chile y pimiento|1-2|5-7','Toronja y naranja||10-5','*Caña de azúcar||10-3','*Algodón|2-3|7-8','*Sorgo|1-2|6-7'],
+ txt:'La zona hortícola más grande de Texas y la de cosecha más temprana. Pharr es el principal cruce de frutas y verduras importadas de México, así que aquí se concentran empacadores, embarcadores e importadores.',
+ ir:'Gravedad y surcos con agua del río Bravo (distritos de riego); goteo y microaspersión en hortalizas y cítricos.'},
+wg:{n:'Winter Garden',c:'#ffa62b',hub:'Crystal City',h:[28.677,-99.828],towns:'Uvalde, Crystal City, Carrizo Springs, Pearsall, Dilley, Batesville, Hondo, Devine',rel:'Alta',
+ crops:['Espinaca|9-11|11-4','Cebolla|10-12|4-6','Repollo|8-11|11-4','Zanahoria|9-11|1-4','Sandía y melón|3-4|6-7','Papa (Frio)|1-2|5-6','*Cacahuate (Frio, Atascosa)|5-6|9-11','*Maíz, sorgo y algodón|2-4|7-9','*Trigo y avena (forraje)|10-11|4-5'],
+ txt:'El "jardín de invierno": hortalizas de temporada fría con riego de los acuíferos Carrizo-Wilcox y Edwards. Es la zona hortícola más cercana a San Antonio.',
+ ir:'Pivote central y goteo con pozos (acuíferos Carrizo-Wilcox y Edwards); resto pastizal.'},
+lar:{n:'Laredo y Zapata',c:'#ff7ad9',hub:'Laredo',h:[27.5306,-99.4803],towns:'Laredo, Zapata, San Ygnacio',rel:'Media',
+ crops:['Cebolla|10-12|3-5','Melón y sandía|2-3|5-6','Hortalizas de hoja|9-11|12-3'],
+ txt:'Cebolla y melón con riego del río Bravo. Laredo es la mayor aduana terrestre del país, con mucho tránsito de frutas y verduras de México. La superficie por condado no se publica aquí por confidencialidad.',
+ ir:'Bombeo del río Bravo; goteo en cebolla.'},
+hp:{n:'Altas Planicies',c:'#ffd60a',hub:'Plainview',h:[34.185,-101.707],towns:'Dalhart, Hereford, Friona, Plainview, Floydada, Muleshoe, Lubbock, Brownfield, Seminole',rel:'Alta',
+ crops:['Papa (Dalhart, Springlake)|4-5|8-10','Cebolla|3-4|7-9','Calabaza de Halloween (Floydada)|6|9-10','Sandía|5|8-9','Elote|4-5|7-8','*Algodón|5-6|10-12','*Maíz|4-5|9-10','*Sorgo|5-6|10-11','*Trigo de invierno|9-11|6-7','*Cacahuate (Gaines)|5|9-10'],
+ txt:'La región agrícola más grande de Texas por superficie. Además de algodón y granos, concentra papa, cebolla, calabaza y sandía de verano con riego por pivote del acuífero Ogallala.',
+ ir:'Pivote central y goteo subsuperficial con agua del acuífero Ogallala; gran parte de temporal.'},
+tp:{n:'Trans-Pecos',c:'#c49bff',hub:'Pecos',h:[31.423,-103.493],towns:'Pecos, Fort Stockton, El Paso, Fabens, Presidio',rel:'Media',
+ crops:['Melón cantaloupe de Pecos|3-4|7-9','Chile|3-4|8-10','Cebolla|9-10|5-7','Sandía|4-5|7-9','Pecana||10-1','*Algodón con riego|4-5|10-12','*Alfalfa|3|4-11'],
+ txt:'Desierto con riego del río Bravo y de pozos. El melón de Pecos y el chile del valle de El Paso son los cultivos hortícolas más conocidos.',
+ ir:'Inundación y surcos con agua del río Bravo y pozos; goteo en algunas huertas.'},
+hc:{n:'Hill Country',c:'#f28b82',hub:'Fredericksburg',h:[30.275,-98.872],towns:'Fredericksburg, Stonewall, Kerrville, Boerne, Johnson City, Llano',rel:'Baja',
+ crops:['Durazno||5-8','Uva y vino||7-9','Hortalizas de primavera|2-3|5-7','Hortalizas de otoño|8-9|10-12','*Pecana||10-12'],
+ txt:'Duraznos, viñedos y huertas pequeñas que venden en mercados locales y a turistas. Volumen bajo pero buen precio.',
+ ir:'Goteo en viñedos y huertos de durazno; resto temporal.'},
+sa:{n:'Alrededores de San Antonio',c:'#7cf06b',hub:'Floresville',h:[29.134,-98.156],towns:'San Antonio, Floresville, Seguin, Karnes City, Gonzales',rel:'Media',
+ crops:['Hortalizas de primavera|2-3|5-7','Hortalizas de otoño|8-9|10-12','Sandía|3-4|6-7','*Cacahuate (Wilson)|5-6|9-10','*Maíz y sorgo|2-4|7-8','*Pecana||10-12'],
+ txt:'Huertas medianas que abastecen el mercado de San Antonio. Floresville (Wilson) es zona de cacahuate y sandía.',
+ ir:'Mayormente temporal; pivote y goteo en Wilson y Bexar.'},
+cb:{n:'Coastal Bend',c:'#4fd1e0',hub:'Robstown',h:[27.79,-97.669],towns:'Robstown, Corpus Christi, Kingsville, Sinton, Alice, Beeville',rel:'Baja',
+ crops:['Sandía|2-3|5-7','Repollo y col|9-10|12-3','Chile y pimiento|2-3|6-8','*Sorgo|2-3|6-7','*Algodón|3-4|8-9','*Maíz|2-3|7-8'],
+ txt:'Una de las zonas de temporal más productivas de Texas, con cosechas tempranas de sorgo y algodón. Las hortalizas son pocas y se concentran cerca de Robstown.',
+ ir:'Casi todo de temporal.'},
+uc:{n:'Costa Alta (Houston)',c:'#2fa8ff',hub:'Rosenberg',h:[29.557,-95.808],towns:'Houston, Rosenberg, Hempstead, Alvin, Wharton, Bellville',rel:'Media',
+ crops:['Hortalizas de hoja (collard, mostaza, kale)|8-10|10-4','Tomate|2-3|5-7','Pepino y calabaza|3-4|5-7','Okra|4-5|6-9','*Arroz|3-4|7-8,10-11','*Algodón y maíz|3-4|8-9'],
+ txt:'Huertas que abastecen el mercado de Houston, la ciudad más grande de Texas. Hempstead (Waller) es conocido por la sandía. Arroz en Wharton y Matagorda.',
+ ir:'Inundación en arroz; goteo en hortalizas; resto temporal.'},
+brz:{n:'Valle del Brazos',c:'#b5e853',hub:'Caldwell',h:[30.531,-96.693],towns:'Caldwell, Bryan, College Station, Cameron, Giddings, Navasota',rel:'Media',
+ crops:['Sandía|3-4|6-8','Melón|3-4|6-7','Calabaza y pepino|3-4|5-7','*Algodón|4-5|8-10','*Maíz|2-3|7-8','*Pecana||10-12'],
+ txt:'Suelos de vega del río Brazos con riego. Cerca de Texas A&M, que tiene programas de investigación en hortalizas.',
+ ir:'Pivote y goteo en la vega del Brazos; resto temporal.'},
+et:{n:'Este de Texas',c:'#ff9f7a',hub:'Jacksonville',h:[31.964,-95.27],towns:'Jacksonville, Tyler, Canton, Emory, Crockett, Palestine',rel:'Media',
+ crops:['Tomate (Jacksonville)|3-4|6-7','Sandía|4-5|7-8','Camote|5-6|9-10','Frijol caupí|5-6|7-9','Hortalizas de otoño|8-9|10-12','*Heno|4|5-9'],
+ txt:'Huertas familiares y medianas en suelos arenosos. Mercados de productores en Tyler y Canton.',
+ ir:'Temporal con riego por goteo en hortalizas.'},
+ct:{n:'Cross Timbers',c:'#e0c097',hub:'Comanche',h:[31.897,-98.603],towns:'Comanche, De Leon, Stephenville, Brownwood',rel:'Baja',
+ crops:['Sandía|4-5|7-8','Calabaza|4-5|6-8','*Cacahuate|5|9-10','*Pecana||10-12','*Heno|4|5-9'],
+ txt:'Sandía y cacahuate en suelos arenosos (De Leon). Zona lechera y ganadera.',
+ ir:'Mayormente temporal; algo de pivote.'}
+};
+const C=[['San Antonio',29.4241,-98.4936],['Austin',30.2672,-97.7431],['Houston',29.7604,-95.3698],['Dallas',32.7767,-96.797],['Fort Worth',32.7555,-97.3308],['El Paso',31.7619,-106.485],['Corpus Christi',27.8006,-97.3964],['Laredo',27.5306,-99.4803],['McAllen',26.2034,-98.23],['Brownsville',25.9017,-97.4975],['Harlingen',26.1906,-97.6961],['Weslaco',26.159,-97.991],['Crystal City',28.677,-99.828],['Uvalde',29.2097,-99.7862],['Pearsall',28.892,-99.095],['Lubbock',33.5779,-101.8552],['Amarillo',35.222,-101.8313],['Plainview',34.185,-101.707],['Hereford',34.815,-102.397],['Midland',31.9973,-102.0779],['Pecos',31.423,-103.493],['Abilene',32.4487,-99.7331],['San Angelo',31.4638,-100.437],['Waco',31.5493,-97.1467],['Tyler',32.3513,-95.3011],['College Station',30.628,-96.3344],['Beaumont',30.0802,-94.1266],['Victoria',28.8053,-97.0036],['Eagle Pass',28.7091,-100.4995],['Del Rio',29.3709,-100.8959],['Wichita Falls',33.9137,-98.4934],['Fredericksburg',30.2752,-98.872],['Robstown',27.79,-97.669]];
+const BT={e:{n:'Empacadores y embarcadores',c:'#ff4fa0'},s:{n:'Semillas e insumos (distribuidores)',c:'#5ad1ff'},d:{n:'Cooperativas y tiendas agrícolas',c:'#c49bff'},c:{n:'Compradores y procesadores',c:'#7cf06b'}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hav=(a,b)=>{const R=6371,r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const rng=s=>{const o=new Set();if(!s)return o;for(const part of s.split(',')){let[a,b]=part.split('-').map(Number);if(!b)b=a;let m=a;for(let k=0;k<12;k++){o.add(m);if(m===b)break;m=m%12+1}}return o};
+const nf=v=>Math.round(v).toLocaleString('es-MX');
+let miles=true,month=null,sel=null,selC=null,maxD=Infinity,picking=false,tab='reg',metric='',fc='',ph='a';
+let O={n:'San Antonio',ll:[29.4241,-98.4936]};
+try{const v=JSON.parse(localStorage.getItem('agtx-orig')||'null');if(v&&v.ll)O=v}catch(e){}
+const KM=0.621371;
+const big=km=>miles?nf(km*KM)+' mi':nf(km)+' km';
+const small=km=>miles?nf(km)+' km':nf(km*KM)+' mi';
+const ROAD=1.2,SPEED=100;
+const tfmt=km=>{const m=Math.max(5,Math.round(km*ROAD/SPEED*60/5)*5);return((m>=60?Math.floor(m/60)+' h ':'')+(m%60?m%60+' min':'')).trim()};
+const ll6=ll=>ll[0].toFixed(5)+', '+ll[1].toFixed(5);
+const gdir=d=>'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(ll6(O.ll))+'&destination='+encodeURIComponent(d)+'&travelmode=driving';
+const gpin=ll=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(ll6(ll));
+function inPoly(pt,ring){let c=false;const x=pt[1],y=pt[0];for(let i=0,j=ring.length-1;i<ring.length;j=i++){const[xi,yi]=ring[i],[xj,yj]=ring[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
+const inG=(polys,pt)=>polys.some(p=>inPoly(pt,p[0])&&!p.slice(1).some(h=>inPoly(pt,h)));
+const STN={TX:'Texas',CHH:'Chihuahua',COA:'Coahuila',NLE:'Nuevo León',TAM:'Tamaulipas'};
+let STV={TX:true,CHH:true,COA:true,NLE:true,TAM:true};try{Object.assign(STV,JSON.parse(localStorage.getItem('agtx-st')||'{}'))}catch(e){}
+for(const z of Object.values(Z))z.st='TX';Object.assign(Z,MXZ);Object.assign(ZG,MXZG);
+for(const b of B)b[9]='TX';B.push(...MXB);
+for(const c of CTY)c.st='TX';for(const m of MXM){CTY.push(m);VG[m.n]={v:{},ca:MXCA[m.n]||0}}
+C.push(...MXC.map(c=>[c[0],c[1],c[2],1]));
+const isMX=z=>z.st!=='TX';const plc=(n,st)=>n+(st&&st!=='TX'?', '+STN[st]+', México':', Texas');
+for(const[k,z] of Object.entries(Z)){const g=ZG[k];z.k=k;z.g=g;z.polys=g.t==='Polygon'?[g.g]:g.g;
+ z.rows=z.crops.map(c=>{const f=c[0]==='*';const[n,a,b]=(f?c.slice(1):c).split('|');return{n,f,p:rng(a),h:rng(b)}});
+ z.act=m=>(fc?[cropRow(z)].filter(Boolean):z.rows.filter(r=>!r.f)).some(r=>(ph!=='h'&&r.p.has(m))||(ph!=='p'&&r.h.has(m)));
+ z.co=B.filter(b=>inG(z.polys,[b[3],b[4]]));}
+function calc(){for(const z of Object.values(Z)){z.km=hav(O.ll,z.h);if(inG(z.polys,O.ll)){z.edge=0;continue}let mn=1e9;for(const p of z.polys)for(const ring of p)for(const[x,y] of ring){const v=hav(O.ll,[y,x]);if(v<mn)mn=v}z.edge=mn}}
+calc();
+const list=Object.values(Z);
+const sortL=()=>list.sort((a,b)=>a.km-b.km);sortL();
+// mapa
+const TX=[[22.2,-108.8],[36.5,-93.5]];
+const map=L.map('map',{preferCanvas:true,minZoom:5,maxZoom:20,maxBounds:[[19,-114],[40,-88]],zoomSnap:.5}).fitBounds(TX);
+const blank='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+const sat=L.tileLayer('tiles/{z}/{x}/{y}.jpg',{tileSize:512,zoomOffset:-1,minZoom:5,maxZoom:19,maxNativeZoom:9,errorTileUrl:blank,bounds:[[21.7,-109.3],[36.8,-93.2]],attribution:'Imagen: Sentinel-2 oct–nov 2025 (10 m en zonas agrícolas) · Cultivo: ESA WorldCover 2021 (CC BY 4.0) · Datos: USDA, Overture Maps'}).addTo(map);
+const PK=new Map();const pack=src=>{let p=PK.get(src);if(p){PK.delete(src);PK.set(src,p);return p}
+ p=new Promise((ok,no)=>{const im=new Image();im.decoding='async';im.onload=()=>ok(im);im.onerror=no;im.src=src});PK.set(src,p);while(PK.size>14)PK.delete(PK.keys().next().value);return p};
+const SL=L.GridLayer.extend({createTile(c,done){const cv=document.createElement('canvas');cv.width=cv.height=512;const o=this.options,z=c.z-1;let e=null,d=0;
+ for(;d<=(o.up||0)&&o.idx;d++){e=o.idx[(z-d)+'/'+(c.x>>d)+'/'+(c.y>>d)];if(e)break}
+ if(!e){setTimeout(()=>done(null,cv));return cv}
+ const k=512>>d,sx=e[1]*512+(c.x&((1<<d)-1))*k,sy=e[2]*512+(c.y&((1<<d)-1))*k;
+ pack(o.dir+'p'+e[0]+'.jpg').then(im=>{const g=cv.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,sx,sy,k,k,0,0,512,512);done(null,cv)}).catch(()=>done(null,cv));return cv}});
+const esri=ESRI_KEY?L.tileLayer('https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token='+ESRI_KEY,{maxZoom:20,maxNativeZoom:19,attribution:'Imagen: Esri, Maxar, Earthstar Geographics'}).addTo(map):null;const naip=null;
+sat.on('load',()=>document.getElementById('load')?.remove());setTimeout(()=>document.getElementById('load')?.remove(),6000);
+map.createPane('crop').style.zIndex=360;map.createPane('cty').style.zIndex=350;
+const crop=L.tileLayer('crop/{z}/{x}/{y}.png',{pane:'crop',tileSize:512,zoomOffset:-1,minZoom:5,maxZoom:19,maxNativeZoom:9,errorTileUrl:blank,bounds:[[21.7,-109.3],[36.8,-93.2]]});
+const zones=L.layerGroup().addTo(map),lay={};
+for(const z of list){const g=L.geoJSON({type:'Feature',geometry:{type:z.g.t,coordinates:z.g.g}},{style:()=>sty(z)}).addTo(zones);
+ g.on('click',()=>show(z.k,false));lay[z.k]=g}
+function on(z){return STV[z.st]&&(month===null||z.act(month))&&z.edge<=maxD&&(!fc||zv(z)>0||(isMX(z)&&!!cropRow(z)))}
+function zv(z){return z.g.counties.reduce((s,n)=>s+(cv(n,fc)||0),0)}
+function cropRow(z){const w=fc.slice(2).toLowerCase().split(/[ (]/)[0];return z.rows.find(r=>r.n.toLowerCase().includes(w))}
+const mspan=st=>{const a=[...st];return MESC[a[0]-1]+(a.length>1?'–'+MESC[a[a.length-1]-1]:'')};
+const mlab=r=>[r.p.size?'siembra '+mspan(r.p):'',r.h.size?'cosecha '+mspan(r.h):''].filter(Boolean).join(', ');
+const cropU=()=>fc.startsWith('v:')?'acres':'toneladas';
+function sty(z){const o=on(z),s=sel===z.k,sv=tab==='sat';if(!STV[z.st])return{opacity:0,fillOpacity:0,weight:0};return{color:s?'#fff':z.c,weight:s?3.5:o?1.6:.8,opacity:o?1:.35,fillColor:z.c,fillOpacity:sv?0:(s?.32:o?.22:.03)}}
+function restyle(){for(const z of list)lay[z.k].setStyle(sty(z))}
+// distritos USDA (capa opcional)
+const usda=L.layerGroup();
+for(const d of Object.values(DIST))L.geoJSON({type:'Feature',geometry:{type:d.t,coordinates:d.g}},{style:{color:'#fff',weight:1.2,dashArray:'5 5',fill:false},interactive:false}).addTo(usda);
+// condados
+const ctyL=L.layerGroup();
+const ctyS={};for(const k in STN)ctyS[k]=L.layerGroup();
+for(const c of CTY)L.geoJSON({type:'Feature',geometry:{type:c.t,coordinates:c.g}},{style:{color:'#fff',weight:.5,opacity:.4,fill:false},interactive:false}).addTo(ctyS[c.st]);
+const stL=L.layerGroup().addTo(map);for(const s of MXS)L.geoJSON({type:'Feature',geometry:{type:s.t,coordinates:s.g}},{style:{color:'#ffd60a',weight:1.6,opacity:.75,fill:false},interactive:false}).addTo(stL);
+function applyST(){for(const k in STN){ctyL.removeLayer(ctyS[k]);if(STV[k])ctyL.addLayer(ctyS[k])}
+ for(const c of CTY){const g=cpoly[c.n];if(!g)continue;if(STV[c.st])ctyFill.addLayer(g);else ctyFill.removeLayer(g)}}
+ctyL.addTo(map);
+const C2Z={};for(const z of list)for(const n of z.g.counties)C2Z[n]=z.k;
+const VEGK=Object.entries(Object.values(VG).reduce((t,r)=>{for(const[k,v] of Object.entries(r.v||{}))if(k[0]!=='_')t[k]=(t[k]||0)+v;return t},{})).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+const RECK=Object.keys(REC.county);
+const CROPS22=['Maíz grano','Sorgo grano','Trigo','Algodón (fibra)','Heno','Cacahuate','Arroz','Soya','Caña de azúcar'];
+const LIVE=[['cattle','Ganado bovino','cabezas'],['feed','Ganado en engorda','cabezas'],['milkcows','Vacas lecheras','cabezas'],['broilers','Pollo de engorda vendido','aves'],['goats','Cabras','cabezas'],['sheep','Borregos','cabezas']];
+const MET=[['Hortalizas y frutales · acres, Censo 2022',[['v:_total','Todas las hortalizas'],...VEGK.map(k=>['v:'+k,k])]],
+ ['Satélite',[['ca','Tierras de cultivo vistas por satélite (acres)']]],
+ ['Cultivos extensivos · toneladas, USDA más reciente',RECK.map(k=>['r:'+k,k+' ('+REC.county[k].y+')'])],
+ ['Cultivos extensivos · toneladas, Censo 2022',CROPS22.map(k=>['p:'+k,k])],
+ ['Economía y riego · Censo 2022',[['sales','Ventas agrícolas (US$)'],['csales','Ventas de cultivos (US$)'],['irrpct','% de cultivo con riego'],['irr','Superficie irrigada (acres)']]],
+ ['Ganadería · Censo 2022',LIVE.map(l=>[l[0],l[1]+' ('+l[2]+')'])]];
+const cv=(n,k)=>{if(k.startsWith('v:'))return VG[n]?.v?.[k.slice(2)]??null;if(k==='ca')return VG[n]?.ca||null;if(k.startsWith('r:'))return REC.county[k.slice(2)]?.v?.[n]??null;
+ const r=CD[n];if(!r)return null;if(k.startsWith('p:'))return r.p?.[k.slice(2)]??null;if(k==='irrpct')return r.harv?Math.min(100,Math.round((r.harvirr||0)/r.harv*100)):null;return r[k]??null};
+const PAL=['#fff3a8','#ffd34d','#ffa62b','#f26b1d','#d0341a','#8a0f0f'];
+let brk=[];
+const ctyFill=L.layerGroup(),cpoly={};
+for(const c of CTY){const g=L.geoJSON({type:'Feature',geometry:{type:c.t,coordinates:c.g}},{pane:'cty',style:{weight:.5,color:'#fff',fillOpacity:0}});
+ g.on('click',e=>{L.DomEvent.stopPropagation(e);showCounty(c.n);pop([e.latlng.lat,e.latlng.lng])});
+ g.bindTooltip(()=>{const v=metric?cv(c.n,metric):null;return esc(c.n)+(metric?' · '+(v===null?'sin dato':(metric==='irrpct'?v+' %':nf(v))):'')},{sticky:true,className:'tag'});
+ g.addTo(ctyFill);cpoly[c.n]=g}
+function colorC(){const vals=CTY.map(c=>cv(c.n,metric)).filter(v=>v>0).sort((a,b)=>a-b);
+ brk=PAL.map((_,i)=>vals[Math.max(0,Math.floor(vals.length*(i+1)/PAL.length)-1)]||0);
+ for(const c of CTY){const v=cv(c.n,metric);let col=null;if(v>0)col=PAL[brk.findIndex(b=>v<=b)]??PAL[PAL.length-1];
+  cpoly[c.n].setStyle({fillColor:col||'#000',fillOpacity:col?.72:0,color:'#fff',weight:.5,opacity:.5})}}
+// ciudades y origen
+const cities=L.layerGroup();
+for(const c of C)L.circleMarker([c[1],c[2]],{radius:3,color:'#fff',weight:1,fillColor:'#fff',fillOpacity:1}).bindTooltip(c[0],{className:'tag',direction:'right'}).on('click',e=>{L.DomEvent.stopPropagation(e);pop([c[1],c[2]],c[0],c[0]+(c[3]?', México':', Texas'))}).addTo(cities);
+const rings=L.layerGroup(),origin=L.layerGroup().addTo(map),hubs=L.layerGroup().addTo(map);
+function drawO(){origin.clearLayers();rings.clearLayers();hubs.clearLayers();
+ L.circleMarker(O.ll,{radius:11,color:'#fff',weight:3,fillColor:'#e5172f',fillOpacity:1}).bindTooltip(esc(O.n),{permanent:true,direction:'right',className:'hubl ori',offset:[12,0]}).addTo(origin);
+ if(isFinite(maxD))L.circle(O.ll,{radius:maxD*1000,color:'#ffd60a',weight:2.5,fillColor:'#ffd60a',fillOpacity:.05,interactive:false}).addTo(origin);
+ const steps=miles?[100,200,300,400,500]:[150,300,450,600,750];
+ for(const s of steps){const km=miles?s/KM:s;L.circle(O.ll,{radius:km*1000,color:'#ffd60a',weight:1,opacity:.6,fill:false,dashArray:'2 6',interactive:false}).addTo(rings);
+  L.tooltip({permanent:true,direction:'center',className:'ring'}).setLatLng([O.ll[0]+km/111.2,O.ll[1]]).setContent(s+(miles?' mi':' km')).addTo(rings)}
+ for(const z of list.filter(z=>STV[z.st]))L.circleMarker(z.h,{radius:8,color:'#fff',weight:2.5,fillColor:z.c,fillOpacity:1}).bindTooltip(esc(z.hub)+' · '+big(z.km),{permanent:true,direction:'right',className:'hubl',offset:[9,0]}).on('click',e=>{L.DomEvent.stopPropagation(e);show(z.k,false)}).addTo(hubs)}
+// empresas
+const BL={e:L.layerGroup().addTo(map),s:L.layerGroup().addTo(map),d:L.layerGroup().addTo(map),c:L.layerGroup()},bm=[];
+for(const b of B){const m=L.circleMarker([b[3],b[4]],{radius:b[2]==='e'?5:b[2]==='d'?4:6,color:'#111',weight:1.5,fillColor:BT[b[2]].c,fillOpacity:1}).bindTooltip(esc(b[0]),{className:'tag',direction:'top'})
+ .on('click',e=>{L.DomEvent.stopPropagation(e);popB(b)}).addTo(BL[b[2]]);bm.push([b,m])}
+function filtB(){for(const[b,m] of bm){const g=BL[b[2]];if(!STV[b[9]]){g.removeLayer(m);continue}if(!g.hasLayer(m))g.addLayer(m);const ok=hav(O.ll,[b[3],b[4]])<=maxD;m.setStyle({opacity:ok?1:.2,fillOpacity:ok?1:.2})}}
+L.control.layers(null,Object.assign(esri?{'Satélite detallado (Esri)':esri}:{},{'Zonas hortícolas':zones,'Tierras de cultivo (satélite)':crop,'Condados y municipios (límites)':ctyL,'Estados de México (límites)':stL,'Distritos agrícolas USDA':usda,'Ciudades':cities,'Anillos de distancia':rings,'Empacadores y embarcadores':BL.e,'Semillas e insumos':BL.s,'Cooperativas y tiendas agrícolas':BL.d,'Compradores y procesadores':BL.c}),{collapsed:true,position:'topright'}).addTo(map);
+L.control.scale({imperial:true,metric:true}).addTo(map);
+const lz=()=>map.getContainer().classList.toggle('lowz',map.getZoom()<(innerWidth<600?6.5:5.5));map.on('zoomend',lz);lz();
+// popups
+const P=L.popup({maxWidth:280,className:'pp'});
+function pop(ll,title,query){const z=list.find(z=>inG(z.polys,ll));
+ P.setLatLng(ll).setContent(`<b>${esc(title||'Punto seleccionado')}</b><small>${ll6(ll)}${z?' · '+esc(z.n):''}</small><small>${big(hav(O.ll,ll))} en línea recta desde ${esc(O.n)}</small>
+ <div class="pb"><a class="btn" href="${gdir(query||ll6(ll))}" target="_blank" rel="noopener">Cómo llegar</a><button class="btn g" data-copy="${esc((title?title+' — ':'')+ll6(ll)+' — '+gpin(ll))}">Copiar ubicación</button><button class="btn g" data-orig="${ll[0]},${ll[1]}" data-n="${esc(title||ll6(ll))}">Usar como origen</button></div>`).openOn(map)}
+function coHTML(b){return`<b>${esc(b[0])}</b><small>${esc(b[1])} · ${esc(b[5])} · ${big(hav(O.ll,[b[3],b[4]]))}</small>${b[6]?`<small>Tel. ${esc(b[6])}${b[7]?' · '+esc(b[7]):''}</small>`:''}
+ <div class="pb"><a class="btn" href="${gdir(b[0]+', '+b[5]+(b[9]==='TX'?', TX':', México'))}" target="_blank" rel="noopener">Cómo llegar</a><button class="btn g" data-copy="${esc(b[0]+' — '+b[5]+(b[9]==='TX'?', TX':', México')+(b[6]?' — Tel. '+b[6]:'')+(b[7]?' — '+b[7]:''))}">Copiar datos</button></div>`}
+function popB(b){P.setLatLng([b[3],b[4]]).setContent(coHTML(b)+(b[8]==='ov'?'<small>Ubicación del negocio según Overture Maps (nov 2026).</small>':'<small>Ubicación aproximada a la ciudad.</small>')).openOn(map)}
+map.on('click',e=>{const ll=[e.latlng.lat,e.latlng.lng];if(F.drawing){F.addPt(ll);return}if(picking){picking=false;setO({n:'Punto '+ll[0].toFixed(3)+', '+ll[1].toFixed(3),ll});return}pop(ll)});
+document.addEventListener('click',async e=>{const c=e.target.closest('[data-copy]');if(c){try{await navigator.clipboard.writeText(c.dataset.copy);c.textContent='¡Copiado!'}catch(x){c.textContent='Copia el texto:';const t=document.createElement('textarea');t.value=c.dataset.copy;t.readOnly=true;t.className='cp';c.after(t);t.select()}return}
+ const o=e.target.closest('[data-orig]');if(o){const[a,b]=o.dataset.orig.split(',').map(Number);setO({n:o.dataset.n,ll:[a,b]});map.closePopup()}});
+// meses
+function setTab(t){tab=t;if(t==='sat')crop.addTo(map);else crop.remove();restyle();render()}
+function setO(o){O=o;try{localStorage.setItem('agtx-orig',JSON.stringify(O))}catch(e){}document.getElementById('oname').textContent=O.n;calc();sortL();drawO();filtB();restyle();render()}
+// panel
+const body=document.getElementById('body');
+const strip=s=>s.replace(/ \(.*\)/,'');
+const zMonth=z=>{if(!month)return'';const R=fc?[cropRow(z)].filter(Boolean):z.rows.filter(r=>!r.f);const p=ph==='h'?[]:R.filter(r=>r.p.has(month)).map(r=>strip(r.n)),h=ph==='p'?[]:R.filter(r=>r.h.has(month)).map(r=>strip(r.n));
+ return[p.length?'Siembra: '+p.join(', '):'',h.length?'Cosecha: '+h.join(', '):''].filter(Boolean).join(' · ')};
+function cropSel(){return`<div class="ctl cropc"><label for="crop">Cultivo</label><select id="crop"><option value="">Todos los cultivos</option><optgroup label="Hortalizas y frutales · acres, Censo 2022">${VEGK.map(k=>`<option value="v:${esc(k)}"${'v:'+k===fc?' selected':''}>${esc(k)}</option>`).join('')}</optgroup><optgroup label="Cultivos extensivos · toneladas, USDA más reciente">${RECK.map(k=>`<option value="r:${esc(k)}"${'r:'+k===fc?' selected':''}>${esc(k)} (${REC.county[k].y})</option>`).join('')}</optgroup></select></div>`}
+function filters(){const o=(v,t,sl)=>`<option value="${v}"${sl?' selected':''}>${t}</option>`;const opt=(c,i)=>`<option value="${i}"${c[0]===O.n?' selected':''}>${esc(c[0])}</option>`;
+ return`<div class="fl">`+cropSel()+`
+ <div class="ctl w"><label for="ph">Etapa</label><select id="ph">${o('a','Siembra y cosecha',ph==='a')}${o('p','Solo siembra',ph==='p')}${o('h','Solo cosecha',ph==='h')}</select></div>
+ <div class="ctl w"><label for="mes">Mes</label><select id="mes">${o('0','Todo el año',!month)}${MESL.map((m,i)=>o(i+1,m[0].toUpperCase()+m.slice(1)+(i+1===NOW?' (este mes)':''),month===i+1)).join('')}</select></div>
+ <div class="ctl"><label for="orig">Origen</label><select id="orig"><optgroup label="Texas">${C.map((c,i)=>c[3]?'':opt(c,i)).join('')}</optgroup><optgroup label="México">${C.map((c,i)=>c[3]?opt(c,i):'').join('')}</optgroup>${C.some(c=>c[0]===O.n)?'':`<option selected value="x">${esc(O.n)}</option>`}</select><button class="sbtn" id="pick" aria-pressed="${picking}">En mapa</button></div>
+ <div class="ctl"><label for="dist">Hasta</label><input type="range" id="dist" min="25" max="${miles?800:1300}" step="25" value="${isFinite(maxD)?Math.round((miles?maxD*KM:maxD)/25)*25:(miles?800:1300)}"><output id="dout">${isFinite(maxD)?big(maxD):'sin límite'}</output></div>
+ <div class="ctl w"><label>Estados</label><div class="sts">${Object.entries(STN).map(([k,n])=>`<button class="stb" data-st="${k}" aria-pressed="${STV[k]}">${n}</button>`).join('')}</div></div>
+ <div class="ctl w"><label for="vista">Vista</label><select id="vista">${o('reg','Regiones',tab==='reg')}${o('sat','Tierras de cultivo vistas por satélite',tab==='sat')}</select></div>
+ <div class="ctl"><label for="metric">Colorear</label><select id="metric" title="Colorear condados por un dato que no es cultivo"><option value="">Condados sin color</option>${fc&&metric===fc?`<option value="${esc(fc)}" selected>Según el cultivo elegido</option>`:''}${MET.filter(g=>!/^(Hortalizas|Cultivos)/.test(g[0])).map(g=>`<optgroup label="${esc(g[0])}">${g[1].map(m=>`<option value="${esc(m[0])}"${m[0]===metric?' selected':''}>${esc(m[1])}</option>`).join('')}</optgroup>`).join('')}</select><button class="sbtn" id="unit">${miles?'Ver km':'Ver mi'}</button></div>
+ </div>${legend()}`}
+function bindF(){const o=document.getElementById('orig');if(!o)return;
+ o.onchange=()=>{const c=C[+o.value];if(c)setO({n:c[0],ll:[c[1],c[2]]})};
+ document.getElementById('pick').onclick=e=>{picking=!picking;e.target.setAttribute('aria-pressed',picking)};
+ const d=document.getElementById('dist');d.oninput=()=>{const v=+d.value,mx=miles?800:1300;maxD=v>=mx?Infinity:(miles?v/KM:v);document.getElementById('dout').textContent=isFinite(maxD)?big(maxD):'sin límite';drawO();filtB();restyle();renderList(true)};
+ document.getElementById('crop').onchange=e=>{fc=e.target.value;metric=fc;if(metric){colorC();ctyFill.addTo(map)}else ctyFill.remove();restyle();render()};
+ document.getElementById('metric').onchange=e=>{metric=e.target.value;if(metric!==fc)fc='';restyle();if(metric){colorC();ctyFill.addTo(map)}else ctyFill.remove();render()};
+ document.getElementById('unit').onclick=()=>{miles=!miles;drawO();render()};
+ document.getElementById('ph').onchange=e=>{ph=e.target.value;restyle();render()};
+ document.getElementById('mes').onchange=e=>{month=+e.target.value||null;restyle();render()};
+ document.getElementById('vista').onchange=e=>setTab(e.target.value);
+ for(const b of document.querySelectorAll('.stb'))b.onclick=()=>{const k=b.dataset.st;STV[k]=!STV[k];if(!Object.values(STV).some(Boolean))STV[k]=true;try{localStorage.setItem('agtx-st',JSON.stringify(STV))}catch(e){}applyST();filtB();drawO();restyle();render()}}
+function legend(){if(!metric)return'';const lab=MET.flatMap(g=>g[1].map(m=>[m[0],m[1]+' · '+g[0]])).find(m=>m[0]===metric)[1];
+ return`<div class="lg"><p class="pm" style="margin:0 0 6px">${esc(lab)}</p><div class="lgr">${PAL.map((c,i)=>`<span><i style="background:${c}"></i>${metric==='irrpct'?'≤ '+brk[i]+' %':'≤ '+nf(brk[i]||0)}</span>`).join('')}</div></div>`}
+function cal(rows){return`<div class="cal"><span></span><div class="mh">${MES.map((m,i)=>`<span class="${i+1===NOW||i+1===month?'now':''}">${m}</span>`).join('')}</div>
+ ${rows.map(r=>{let s='';for(let m=1;m<=12;m++){const p=r.p.has(m),h=r.h.has(m);s+=`<i class="${p&&h?'ph':p?'p':h?'h':''}${m===NOW||m===month?' now':''}"></i>`}return`<span class="cn${r.f?' f':''}">${esc(r.n)}</span><div class="trk">${s}</div>`}).join('')}</div>
+ <div class="leg"><span><i style="background:repeating-linear-gradient(135deg,#ffa62b 0 4px,#111 4px 7px)"></i>Siembra o trasplante</span><span><i style="background:#ffa62b"></i>Cosecha</span><span style="color:#e5172f">Rojo: mes actual</span><span>Gris: cultivo extensivo</span></div>`}
+function bars(entries,unit){entries=entries.filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);if(!entries.length)return'<p class="pm">Sin datos publicados.</p>';const mx=entries[0][1];
+ return`<div class="rows">${entries.map(([c,v])=>`<div class="r"><span>${esc(c)}</span><div><div class="pbar" style="width:${v/mx*100}%"></div><small class="pm">${nf(v)} ${unit}</small></div></div>`).join('')}</div>`}
+function sumV(ns){const t={};let ca=0;for(const n of ns){const r=VG[n];if(!r)continue;ca+=r.ca||0;for(const[k,v] of Object.entries(r.v||{}))t[k]=(t[k]||0)+v}return{t,ca}}
+function sumCD(ns){const t={p:{},harv:0,harvirr:0,ops:0,sales:0};for(const n of ns){const r=CD[n];if(!r)continue;for(const[c,v] of Object.entries(r.p||{}))t.p[c]=(t.p[c]||0)+v;for(const f of ['harv','harvirr','ops','sales',...LIVE.map(l=>l[0])])t[f]=(t[f]||0)+(r[f]||0)}return t}
+function recZ(ns){const o={};for(const[k,d] of Object.entries(REC.county)){let s=0;for(const c of ns)if(d.v[c])s+=d.v[c];if(s)o[k+' ('+d.y+')']=s}return o}
+const relTag=r=>r==='Alta'?'<span class="tagH">Hortaliza</span>':r==='Media'?'<span class="tagM">Hortaliza</span>':'';
+function companies(arr){const ord={e:0,s:1,d:2,c:3};arr=[...arr].sort((a,b)=>ord[a[2]]-ord[b[2]]||hav(O.ll,[a[3],a[4]])-hav(O.ll,[b[3],b[4]]));
+ const grp=t=>{const a=arr.filter(b=>b[2]===t);if(!a.length)return'';const f=a.slice(0,10),r=a.slice(10);return`<h3>${BT[t].n} <span class="pm">(${a.length})</span></h3>`+f.map(b=>`<div class="co">${coHTML(b)}</div>`).join('')+(r.length?`<details class="more"><summary>Ver ${r.length} más</summary>${r.map(b=>`<div class="co">${coHTML(b)}</div>`).join('')}</details>`:'')};
+ const cs=arr.filter(b=>b[2]==='c');
+ return grp('e')+grp('s')+grp('d')+(cs.length?`<details class="more"><summary>Compradores y procesadores (${cs.length})</summary>${cs.map(b=>`<div class="co">${coHTML(b)}</div>`).join('')}</details>`:'')}
+function statsHTML(r){const irr=r.harv?Math.round((r.harvirr||0)/r.harv*100):null;
+ return`<div class="stats"><div><span>Ranchos y granjas</span><b>${r.ops?nf(r.ops):'—'}</b></div><div><span>Ventas agrícolas</span><b>${r.sales?'US$ '+(r.sales/1e6).toLocaleString('es-MX',{maximumFractionDigits:1})+' M':'—'}</b></div><div><span>Cultivo con riego</span><b>${irr===null?'—':irr+' %'}</b></div><div><span>Cultivo cosechado</span><b>${r.harv?nf(r.harv)+' acres':'—'}</b></div></div>`}
+function liveHTML(r){const it=LIVE.filter(l=>r[l[0]]>0);return it.length?`<details class="more"><summary>Ganadería (Censo 2022)</summary><div class="stats">${it.map(l=>`<div><span>${l[1]}</span><b>${nf(r[l[0]])}</b></div>`).join('')}</div></details>`:''}
+const FR=['Naranja','Toronja','Durazno','Uva','Pecana'];
+const prev=m=>MESL[(m+10)%12];
+function zoneDetail(z){if(isMX(z))return zoneMX(z);const vs=sumV(z.g.counties),cd=sumCD(z.g.counties),rc=recZ(z.g.counties);
+ const vegE=Object.entries(vs.t).filter(x=>x[0][0]!=='_');
+ const plant=z.rows.filter(r=>!r.f&&r.p.size).slice(0,3);
+ return`<button class="back" id="back">← Todas las regiones</button>${legend()}<div class="bar" style="background:${z.c}"></div>
+ <h2>${esc(z.n)}</h2><p class="sub">${esc(z.towns)}</p>
+ <div class="kpis"><div class="kpi"><b>${z.edge?big(z.km*ROAD):'Aquí'}</b><span>${z.edge?small(z.km*ROAD)+' por carretera a '+esc(z.hub)+' · '+tfmt(z.km)+' (aprox.)':'Tu origen está dentro de esta zona'}</span></div>
+ <div class="kpi"><b>${big(z.km)}</b><span>${small(z.km)} en línea recta a ${esc(z.hub)}${z.edge?' · al borde: '+big(z.edge):''}</span></div>
+ <div class="kpi"><b>${vs.ca>=1e6?(vs.ca/1e6).toLocaleString('es-MX',{maximumFractionDigits:1})+' M':nf(vs.ca/1000)+' mil'}</b><span>acres de cultivo vistos por satélite (${nf(vs.ca*0.404686)} ha aprox.)</span></div>
+ <div class="kpi"><b>${z.g.counties.length}</b><span>condados: ${z.g.counties.map(n=>`<a href="#" data-cty="${esc(n)}">${esc(n)}</a>`).join(', ')}</span></div></div>
+ <div class="pb"><a class="btn" href="${gdir(plc(z.hub,z.st))}" target="_blank" rel="noopener">Cómo llegar a ${esc(z.hub)}</a><button class="btn g" data-copy="${esc(z.hub+', Texas — '+ll6(z.h)+' — '+gpin(z.h))}">Copiar ubicación</button></div>
+ <h3>Calendario de siembra y cosecha</h3>${cal(z.rows)}
+ <h3>Relevancia para semilla de hortaliza: ${z.rel} ${relTag(z.rel)}</h3>
+ <p>${esc(z.txt)}</p>
+ ${plant.length?`<p class="pm">Cuándo ofrecer semilla: 1 a 2 meses antes de sembrar. ${esc(plant.map(r=>strip(r.n)+' desde '+prev(Math.min(...r.p))).join('; '))}.</p>`:''}
+ <h3>Hortalizas por superficie</h3><p class="pm">Acres cosechados, Censo Agrícola 2022 del USDA: el dato por condado más reciente (el próximo censo sale en 2027). Los condados con pocos productores no se publican.</p>
+ ${bars(vegE.filter(x=>!FR.includes(x[0])),'acres')}
+ ${vegE.some(x=>FR.includes(x[0]))?'<h3>Frutales y nueces</h3>'+bars(vegE.filter(x=>FR.includes(x[0])),'acres en producción'):''}
+ <h3>Riego</h3><p>${esc(z.ir)}</p>${statsHTML(cd)}
+ ${companies(z.co)}
+ <h3>Cultivos extensivos</h3>${Object.keys(rc).length?'<p class="pm">Toneladas, estimación USDA más reciente (solo condados que el USDA publica).</p>'+bars(Object.entries(rc),'t'):''}
+ <p class="pm">Toneladas, Censo Agrícola 2022 (año de sequía).</p>${bars(Object.entries(cd.p),'t')}
+ ${liveHTML(cd)}`}
+function countyDetail(n){{const cc=CTY.find(x=>x.n===n);if(cc&&cc.st!=='TX')return muniMX(cc)}const r=CD[n]||{},v=VG[n]||{v:{}},k=C2Z[n],z=Z[k],c=CTY.find(x=>x.n===n);const rc={};for(const[kk,d] of Object.entries(REC.county))if(d.v[n])rc[kk+' ('+d.y+')']=d.v[n];
+ const co=B.filter(b=>hav([b[3],b[4]],c.c)<35);const dk=hav(O.ll,c.c);
+ return`<button class="back" id="back">← ${z?esc(z.n):'Todas las regiones'}</button>${legend()}
+ <h2>Condado ${esc(n)}</h2><p class="sub">${z?'Zona: '+esc(z.n):'Fuera de las zonas hortícolas'}</p>
+ <div class="kpis"><div class="kpi"><b>${big(dk*ROAD)}</b><span>${small(dk*ROAD)} por carretera desde ${esc(O.n)} · ${tfmt(dk)} (aprox.)</span></div>
+ <div class="kpi"><b>${nf((v.ca||0)/1000)} mil</b><span>acres de cultivo vistos por satélite</span></div></div>
+ <div class="pb"><a class="btn" href="${gdir(n+' County, Texas')}" target="_blank" rel="noopener">Cómo llegar</a><button class="btn g" data-copy="${esc(n+' County, Texas — '+ll6(c.c)+' — '+gpin(c.c))}">Copiar ubicación</button></div>
+ <h3>Hortalizas y frutales</h3><p class="pm">Acres, Censo Agrícola 2022.</p>${bars(Object.entries(v.v||{}).filter(x=>x[0][0]!=='_'),'acres')}
+ ${Object.keys(rc).length?'<h3>Cultivos extensivos, USDA más reciente</h3>'+bars(Object.entries(rc),'t'):''}
+ <h3>Cultivos extensivos, Censo 2022</h3>${bars(Object.entries(r.p||{}),'t')}${r.w?`<p class="pm">Sin publicar por confidencialidad: ${esc(r.w.join(', '))}.</p>`:''}
+ <h3>Riego y economía</h3>${statsHTML(r)}${z?`<p>${esc(z.ir)}</p>`:''}
+ ${co.length?'<p class="pm">Empresas a menos de 35 km del centro del condado:</p>'+companies(co):''}${liveHTML(r)}`}
+function zoneMX(z){const ca=z.g.counties.reduce((t,n)=>t+(VG[n]?.ca||0),0);const plant=z.rows.filter(r=>!r.f&&r.p.size).slice(0,3);
+ return`<button class="back" id="back">← Todas las regiones</button>${legend()}<div class="bar" style="background:${z.c}"></div>
+ <h2>${esc(z.n)}</h2><p class="sub">${esc(STN[z.st])}, México · ${esc(z.towns)}</p>
+ <div class="kpis"><div class="kpi"><b>${z.edge?big(z.km*ROAD):'Aquí'}</b><span>${z.edge?small(z.km*ROAD)+' por carretera a '+esc(z.hub)+' · '+tfmt(z.km)+' (aprox., sin contar el cruce fronterizo)':'Tu origen está dentro de esta zona'}</span></div>
+ <div class="kpi"><b>${big(z.km)}</b><span>${small(z.km)} en línea recta a ${esc(z.hub)}${z.edge?' · al borde: '+big(z.edge):''}</span></div>
+ <div class="kpi"><b>${ca>=1e6?(ca/1e6).toLocaleString('es-MX',{maximumFractionDigits:1})+' M':nf(ca/1000)+' mil'}</b><span>acres de cultivo vistos por satélite (${nf(ca*0.404686)} ha aprox.)</span></div>
+ <div class="kpi"><b>${z.g.counties.length}</b><span>municipios: ${z.g.counties.map(n=>`<a href="#" data-cty="${esc(n)}">${esc(n.replace(/ \(.*\)$/,''))}</a>`).join(', ')}</span></div></div>
+ <div class="pb"><a class="btn" href="${gdir(plc(z.hub,z.st))}" target="_blank" rel="noopener">Cómo llegar a ${esc(z.hub)}</a><button class="btn g" data-copy="${esc(plc(z.hub,z.st)+' — '+ll6(z.h)+' — '+gpin(z.h))}">Copiar ubicación</button></div>
+ <h3>Calendario de siembra y cosecha</h3>${cal(z.rows)}<p class="pm">Calendario típico de la región; varía por año y por ciclo (otoño-invierno y primavera-verano).</p>
+ <h3>Relevancia para semilla de hortaliza: ${z.rel} ${relTag(z.rel)}</h3>
+ <p>${esc(z.txt)}</p>
+ ${plant.length?`<p class="pm">Cuándo ofrecer semilla: 1 a 2 meses antes de sembrar. ${esc(plant.map(r=>strip(r.n)+' desde '+prev(Math.min(...r.p))).join('; '))}.</p>`:''}
+ <h3>Riego</h3><p>${esc(z.ir)}</p>
+ ${companies(z.co)}
+ <p class="pm">Producción por municipio en México: la publica el SIAP (SADER), pero su servidor no responde desde aquí. Si descargas el archivo de cierre agrícola municipal desde su página y me lo compartes, lo agrego al mapa.</p>`}
+function muniMX(c){const z=Z[C2Z[c.n]],co=B.filter(b=>hav([b[3],b[4]],c.c)<35),dk=hav(O.ll,c.c),ca=VG[c.n]?.ca||0;
+ return`<button class="back" id="back">← ${z?esc(z.n):'Todas las regiones'}</button>${legend()}
+ <h2>${esc(c.mn)}</h2><p class="sub">Municipio de ${esc(c.sn)}, México${z?' · Zona: '+esc(z.n):''}</p>
+ <div class="kpis"><div class="kpi"><b>${big(dk*ROAD)}</b><span>${small(dk*ROAD)} por carretera desde ${esc(O.n)} · ${tfmt(dk)} (aprox.)</span></div>
+ <div class="kpi"><b>${nf(ca/1000)} mil</b><span>acres de cultivo vistos por satélite (${nf(ca*0.404686)} ha)</span></div></div>
+ <div class="pb"><a class="btn" href="${gdir(c.mn+', '+c.sn+', México')}" target="_blank" rel="noopener">Cómo llegar</a><button class="btn g" data-copy="${esc(c.mn+', '+c.sn+', México — '+ll6(c.c)+' — '+gpin(c.c))}">Copiar ubicación</button></div>
+ ${z?`<h3>Cultivos de la zona</h3><p>${esc(z.rows.map(r=>strip(r.n)).join(', '))}</p><p>${esc(z.ir)}</p>`:''}
+ ${co.length?'<p class="pm">Empresas a menos de 35 km del centro del municipio:</p>'+companies(co):''}`}
+const SG=[['Hortalizas y frutales',['Papa','Sandía','Cebolla','Toronja','Col','Naranja','Pepino','Pecana','Melón','Espinaca']],['Cultivos extensivos',['Maíz grano','Heno','Ensilaje de maíz','Sorgo grano','Semilla de algodón','Trigo de invierno','Algodón (fibra)','Arroz','Caña de azúcar','Cacahuate','Soya','Girasol','Avena']]];
+function stateHTML(){return SG.map(([t,ks])=>`<h3>${t}</h3>`+bars(ks.filter(k=>REC.state[k]).map(k=>[k+' ('+REC.state[k][0]+')',REC.state[k][1]]),'t')).join('')}
+function items(){const L2=(fc?[...list].sort((a,b)=>zv(b)-zv(a)||(!!cropRow(b))-(!!cropRow(a))):list).filter(z=>STV[z.st]);return L2.map(z=>{const o=on(z),mt=zMonth(z),cr=fc&&cropRow(z),cz=fc?zv(z):0;return`<button class="zone${o?'':' off'}" data-k="${z.k}"><span class="sq" style="background:${z.c}"></span>
+ <span><b>${esc(z.n)}</b> ${relTag(z.rel)}${isMX(z)?`<span class="stg">${STN[z.st]}</span>`:''}<small>${esc(mt||z.rows.filter(r=>!r.f).slice(0,4).map(r=>strip(r.n)).join(', '))}</small>${fc?`<small class="cz">${cz?nf(cz)+' '+cropU()+' de '+esc(fc.slice(2)):isMX(z)?(cr?'Se cultiva '+esc(fc.slice(2).toLowerCase())+' aquí':'Sin dato de '+esc(fc.slice(2))):'Sin producción reportada de '+esc(fc.slice(2))}${cr?' · '+esc(mlab(cr)):''}</small>`:''}${tab==='sat'?`<small>${nf(z.g.crop/1000)} mil acres de cultivo por satélite</small>`:''}</span>
+ <span class="d">${z.edge?big(z.km*ROAD):'Aquí'}<small>${z.edge?small(z.km*ROAD)+' · '+tfmt(z.km):''}</small></span></button>`}).join('')}
+function renderList(only){const el=document.getElementById('zl');if(only&&el){el.innerHTML=items();return}
+ body.innerHTML=filters()+(tab==='sat'?`<p class="intro">El amarillo marca la tierra de cultivo que detecta el satélite (ESA WorldCover, 10 m). Texas tiene unos ${nf(CTY.filter(c=>c.st==='TX').reduce((s,c)=>s+(VG[c.n]?.ca||0),0)/1e6)} millones de acres de cultivo y los cuatro estados del noreste de México unos ${nf(CTY.filter(c=>c.st!=='TX').reduce((s,c)=>s+(VG[c.n]?.ca||0),0)/1e6)} millones.</p>`:`<p class="intro">Toca una zona en el mapa o en la lista. Las marcadas <span class="tagH">Hortaliza</span> son las más relevantes para semilla de hortaliza${month?'; se resaltan las que '+(ph==='p'?'siembran':ph==='h'?'cosechan':'siembran o cosechan')+(fc?' '+fc.slice(2).toLowerCase():'')+' en '+MESL[month-1]:''}.</p>`)+
+ `<div id="zl">${items()}</div>${STV.TX?'':''}<h3 style="font-size:26px;margin-top:34px">Texas: producción más reciente</h3><p class="pm">Toneladas métricas, USDA NASS (año entre paréntesis).</p>${stateHTML()}
+ <p class="note">Distancia por carretera y tiempo: estimados (línea recta × 1.2 a 100 km/h); "Cómo llegar" abre la ruta exacta en Google Maps. Empacadores y embarcadores: lista de contactos de embarcadores del USDA (abril 2026), guías de la industria y fuentes públicas; ubicación aproximada a la ciudad. Semillas: Texas A&amp;M AgriLife (ensayos de variedades 2025) y fuentes públicas. Distribuidores (Helena, Nutrien, Wilbur-Ellis, Simplot y otros), semilleras locales, feed &amp; seed, cooperativas y tiendas agrícolas: Overture Maps, base abierta de lugares (noviembre 2026), con ubicación real del negocio. Calendarios típicos de Texas; varían por año. Confirma datos antes de visitar.</p>`;
+ bindF()}
+function render(){if(mode==='f'){F.render();return}
+ if(selC){body.innerHTML=countyDetail(selC);document.getElementById('back').onclick=()=>{const k=C2Z[selC];selC=null;if(k)show(k,false);else render()};return}
+ if(sel){body.innerHTML=zoneDetail(Z[sel]);document.getElementById('back').onclick=()=>{sel=null;restyle();render();map.flyToBounds(TX,{duration:.6})};return}
+ renderList()}
+const top=()=>{body.scrollTop=0;if(innerWidth<=860)document.querySelector('aside').scrollIntoView({block:'start'})};
+body.addEventListener('click',e=>{if(mode==='f')return;const b=e.target.closest('.zone');if(b)show(b.dataset.k);const a=e.target.closest('[data-cty]');if(a){e.preventDefault();showCounty(a.dataset.cty);map.flyToBounds(cpoly[a.dataset.cty].getBounds(),{maxZoom:9,duration:.6})}});
+function show(k,fly=true){if(mode!=='x')setMode('x',true);sel=k;selC=null;restyle();render();top();if(fly)map.flyToBounds(lay[k].getBounds(),{padding:[30,30],duration:.6,maxZoom:8})}
+function showCounty(n){if(mode!=='x')setMode('x',true);selC=n;restyle();render();top()}
+let mode='x';try{mode=localStorage.getItem('agtx-mode')==='f'?'f':'x'}catch(e){}
+function setMode(m,quiet){mode=m;try{localStorage.setItem('agtx-mode',m)}catch(e){}document.getElementById('mX').setAttribute('aria-pressed',m==='x');document.getElementById('mF').setAttribute('aria-pressed',m==='f');document.getElementById('mF').textContent='Clientes y áreas'+(F.count()?' ('+F.count()+')':'');if(!quiet){render();body.scrollTop=0}}
+document.getElementById('mX').onclick=()=>setMode('x');document.getElementById('mF').onclick=()=>setMode('f');
+// ===== Mis áreas: delimitar agrícolas, zonas de cultivo y bitácora =====
+const F=(()=>{
+const LK='agtx-field';
+let S={a:{},n:{},pa:{},pn:{},del:[]};
+try{const v=JSON.parse(localStorage.getItem(LK)||'null');if(v&&v.a)S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+let db=null,me=null,sync='local',selA=null,selZ=null,drawing=null,pts=[],confirmDel=null,editA=false,zoneForm=null;
+const ST=['Primer contacto','En seguimiento','Ensayo de semilla','Cotización enviada','Compra','No interesado'];
+const RL=['Prospecto','Cliente'],AC=['Activo','Inactivo'],CT=['Productor','Empacador o embarcador','Distribuidor de semilla','Distribuidor de insumos','Plantero o vivero','Comprador o procesador','Asesor técnico','Otro'];
+const col=a=>a.ac==='Inactivo'?'#8a8a84':a.r==='Cliente'?'#13853b':'#1f6feb';const STC={};
+const rtag=a=>`<span class="stg" style="border-color:${col(a)};color:${col(a)}">${esc(a.r||'Prospecto')}${a.ac==='Inactivo'?' · inactivo':''}</span>`;let FL='';
+const TY=['Visita','Llamada','Mensaje','Muestra / ensayo','Cotización','Pedido','Nota'];
+const ZPAL=['#ffd60a','#7cf06b','#ff7ad9','#4fd1e0','#ff9f7a','#b5e853','#c49bff','#ff4fa0','#5ad1ff','#ffa62b'];
+const zcol=c=>{let h=0;for(const ch of String(c||''))h=(h*31+ch.charCodeAt(0))>>>0;return ZPAL[h%ZPAL.length]};
+// área geodésica en acres
+const acres=g=>{if(!g||g.length<3)return 0;const R=6378137,r=Math.PI/180;let s=0;for(let i=0;i<g.length;i++){const a=g[i],b=g[(i+1)%g.length];s+=(b[1]-a[1])*r*(2+Math.sin(a[0]*r)+Math.sin(b[0]*r))}return Math.abs(s*R*R/2)/4046.856};
+const cen=g=>{const b=L.latLngBounds(g).getCenter();return[b.lat,b.lng]};
+const fdt=t=>new Date(t).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'});
+const fdtt=t=>new Date(t).toLocaleString('es-MX',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+const notesOf=id=>Object.values(S.n).filter(n=>n.a===id).sort((x,y)=>y.t-x.t);
+const nextOf=id=>{const f=notesOf(id).filter(n=>n.f).map(n=>n.f).sort();const now=new Date().toISOString().slice(0,10);return f.filter(x=>x>=now)[0]||f[f.length-1]||null};
+// ---------- capa del mapa ----------
+map.createPane('areas').style.zIndex=640;map.createPane('drawp').style.zIndex=660;
+const rA=L.canvas({pane:'areas',padding:.3}),rD=L.svg({pane:'drawp'});
+const AL=L.layerGroup().addTo(map),DL=L.layerGroup().addTo(map);
+const zoneTip=()=>map.getZoom()>=13;
+function drawLayers(){AL.clearLayers();
+ for(const a of Object.values(S.a)){const s=selA===a.id,c=col(a);
+  if(a.g.length>2)L.polygon(a.g,{renderer:rA,color:s?'#fff':'#00e5ff',weight:s?4:2.5,fillColor:'#00e5ff',fillOpacity:s?.06:.12,dashArray:s?null:'6 4'}).on('click',e=>{L.DomEvent.stopPropagation(e);open(a.id)}).bindTooltip(esc(a.n||'Área sin nombre'),{className:'tag',sticky:true}).addTo(AL);
+  for(const z of a.z||[]){const zs=selZ===z.id;L.polygon(z.g,{renderer:rA,color:zs?'#fff':zcol(z.c),weight:zs?3:1.8,fillColor:zcol(z.c),fillOpacity:.38}).on('click',e=>{L.DomEvent.stopPropagation(e);selZ=z.id;open(a.id)}).bindTooltip(esc(z.c||'Zona')+(z.v?' · '+esc(z.v):''),{className:'tag',sticky:true}).addTo(AL)}
+  L.circleMarker(cen(a.g),{renderer:rA,radius:a.g.length>2?6:9,color:'#fff',weight:2.5,fillColor:c,fillOpacity:1}).on('click',e=>{L.DomEvent.stopPropagation(e);open(a.id)}).bindTooltip(esc(a.n||'Sin nombre'),{className:'tag',direction:'right'}).addTo(AL)}}
+// ---------- dibujo ----------
+const bar=document.createElement('div');bar.id='dbar';bar.hidden=true;document.getElementById('map').appendChild(bar);
+L.DomEvent.disableClickPropagation(bar);
+const panes=()=>['overlayPane','markerPane','tooltipPane','areas','cty','crop'].map(p=>map.getPane(p)).filter(Boolean);
+function startDraw(kind,areaId,r){drawing={k:kind,a:areaId,r};pts=[];map.closePopup();map.doubleClickZoom.disable();
+ for(const p of panes())p.style.pointerEvents='none';document.getElementById('map').classList.add('drawing');
+ if(innerWidth<=860)document.getElementById('map').scrollIntoView({block:'start',behavior:'smooth'});
+ const a=areaId&&S.a[areaId];if(a&&kind==='z'&&a.g.length>2)map.flyToBounds(a.g,{padding:[40,40],duration:.5});
+ updBar()}
+function endDraw(){drawing=null;pts=[];DL.clearLayers();map.doubleClickZoom.enable();for(const p of panes())p.style.pointerEvents='';document.getElementById('map').classList.remove('drawing');bar.hidden=true}
+function updBar(){if(!drawing){bar.hidden=true;return}bar.hidden=false;
+ const w=drawing.k==='z'?'la zona de cultivo':'el contorno del área';
+ const len=pts.reduce((t,p,i)=>i?t+hav(pts[i-1],p)*1000:0,0),fm=m=>m<1000?nf(m)+' m ('+nf(m*3.2808)+' ft)':(m/1000).toFixed(2)+' km ('+(m/1609.34).toFixed(2)+' mi)';
+ bar.innerHTML=drawing.k==='m'?`<p><b>Medir</b> · toca el mapa para agregar puntos</p><p style="font-size:16px"><b>${fm(len)}</b>${pts.length>2?` · superficie <b>${nf(acres(pts))} acres</b> (${(acres(pts)*0.404686).toFixed(2)} ha) · perímetro ${fm(len+hav(pts[pts.length-1],pts[0])*1000)}`:''}</p><div class="pb"><button class="btn g" data-d="gps">Punto en mi ubicación</button><button class="btn g" data-d="undo"${pts.length?'':' disabled'}>Deshacer</button><button class="btn" data-d="x">Salir</button></div>`:drawing.k==='p'?`<p><b>Toca el mapa</b> donde está el ${drawing.r==='Cliente'?'cliente':'prospecto'} (su oficina, bodega o rancho)</p><div class="pb"><button class="btn g" data-d="gps">Usar mi ubicación</button><button class="btn g" data-d="x">Cancelar</button></div>`:`<p><b>${pts.length?pts.length+' punto'+(pts.length>1?'s':''):'Toca el mapa'}</b> · marca ${w} punto por punto${pts.length>2?' · '+nf(acres(pts))+' acres':''}</p><div class="pb"><button class="btn g" data-d="gps">Punto en mi ubicación</button><button class="btn g" data-d="undo"${pts.length?'':' disabled'}>Deshacer</button><button class="btn g" data-d="x">Cancelar</button><button class="btn" data-d="ok"${pts.length>2?'':' disabled'}>Terminar</button></div>`;
+ DL.clearLayers();if(pts.length&&drawing.k==='m'){L.polyline(pts,{renderer:rD,color:'#ffd60a',weight:3,interactive:false}).addTo(DL);if(pts.length>2)L.polygon(pts,{renderer:rD,stroke:false,fillColor:'#ffd60a',fillOpacity:.2,interactive:false}).addTo(DL)}
+ if(pts.length){L.polygon(drawing.k==='m'?[]:pts,{renderer:rD,color:'#fff',weight:2.5,dashArray:'5 5',fillColor:drawing.k==='z'?'#ffd60a':'#00e5ff',fillOpacity:.25,interactive:false}).addTo(DL);
+  pts.forEach((p,i)=>L.circleMarker(p,{renderer:rD,radius:i?5:8,color:'#111',weight:2,fillColor:i?'#fff':'#ffd60a',fillOpacity:1,interactive:false}).addTo(DL))}}
+function addPt(ll){if(drawing&&drawing.k==='p'){pts=[ll];finish();return}if(drawing&&drawing.k==='m'){pts.push(ll);updBar();return}if(pts.length>2&&map.latLngToContainerPoint(pts[0]).distanceTo(map.latLngToContainerPoint(ll))<22){finish();return}pts.push(ll);updBar()}
+bar.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=b.dataset.d;
+ if(d==='undo'){pts.pop();updBar()}else if(d==='x'){endDraw()}else if(d==='ok'){finish()}
+ else if(d==='gps'){b.textContent='Buscando GPS…';locate(ll=>{addPt(ll);map.panTo(ll)},()=>{b.textContent='GPS no disponible'})}});
+function finish(){if(pts.length<(drawing&&drawing.k==='p'?1:3))return;const g=pts.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6)]),d=drawing;endDraw();
+ if(d.k==='a'||d.k==='p'){const id=uid(),t=Date.now();S.a[id]={id,n:'',f:'',c:'',p:'',r:d.r||'Prospecto',ty:'Productor',ac:'Activo',s:'Primer contacto',g,z:[],t,u:t};put(id);selA=id;editA=true;setMode('f')}
+ else if(d.k==='r'){const a=S.a[d.a];a.g=g;a.u=Date.now();put(a.id);selA=a.id;setMode('f')}
+ else{const a=S.a[d.a];const z={id:uid(),c:'',v:'',sd:'',hd:'',x:'',g};a.z=(a.z||[]).concat(z);a.u=Date.now();put(a.id);selA=a.id;selZ=z.id;zoneForm=z.id;setMode('f')}
+ if(innerWidth<=860)document.querySelector(d.k==='z'?'form.zf':'aside')?.scrollIntoView({block:'start',behavior:'smooth'})}
+// GPS
+let meL=null;
+function locate(ok,no){if(!navigator.geolocation){no&&no();return}navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];
+ if(meL)meL.remove();meL=L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#1f6feb',fillOpacity:1,interactive:false,pane:'drawp'}).addTo(map);ok(ll)},()=>no&&no(),{enableHighAccuracy:true,timeout:15000,maximumAge:10000})}
+let watch=null,meAcc=null;
+const LocC=L.Control.extend({options:{position:'topleft'},onAdd(){const d=L.DomUtil.create('div','leaflet-bar');d.innerHTML='<a href="#" role="button" title="Mi ubicación en vivo" aria-label="Mi ubicación" style="font-size:18px;line-height:30px">◎</a>';const a=d.firstChild;
+ L.DomEvent.disableClickPropagation(d);a.onclick=e=>{e.preventDefault();
+  if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null;a.style.background='';a.style.color='';return}
+  if(!navigator.geolocation){a.textContent='✕';a.title='Este navegador no da ubicación';return}
+  let first=true;a.style.background='#1f6feb';a.style.color='#fff';
+  watch=navigator.geolocation.watchPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];
+   if(meL)meL.setLatLng(ll);else meL=L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#1f6feb',fillOpacity:1,interactive:false,pane:'drawp'}).addTo(map);
+   if(meAcc)meAcc.setLatLng(ll).setRadius(p.coords.accuracy);else meAcc=L.circle(ll,{radius:p.coords.accuracy,color:'#1f6feb',weight:1,fillOpacity:.12,interactive:false,pane:'drawp'}).addTo(map);
+   if(first){first=false;map.flyTo(ll,Math.max(map.getZoom(),16),{duration:.6})}},
+   err=>{a.style.background='';a.style.color='';a.textContent='✕';a.title=err.code===1?'Permiso de ubicación negado':'Ubicación no disponible';watch=null},{enableHighAccuracy:true,maximumAge:5000,timeout:20000})};return d}});
+new LocC().addTo(map);
+const MeaC=L.Control.extend({options:{position:'topleft'},onAdd(){const d=L.DomUtil.create('div','leaflet-bar');d.innerHTML='<a href="#" role="button" title="Medir distancia y superficie" aria-label="Medir" style="font-size:15px;line-height:30px">📏</a>';L.DomEvent.disableClickPropagation(d);d.firstChild.onclick=e=>{e.preventDefault();if(drawing)endDraw();else startDraw('m')};return d}});
+new MeaC().addTo(map);
+// ---------- guardado: este dispositivo + tu cuenta ----------
+function put(id){S.pa[id]=1;save();flush();drawLayers()}
+function putN(id){S.pn[id]=1;save();flush()}
+function delA(id){for(const n of notesOf(id)){delete S.n[n.id];delete S.pn[n.id];S.del.push('n:'+n.id)}delete S.a[id];delete S.pa[id];S.del.push('a:'+id);save();flush();drawLayers()}
+function delN(id){delete S.n[id];delete S.pn[id];S.del.push('n:'+id);save();flush()}
+const PA=()=>'data/users/'+me,PN=()=>'data/users/'+me+'/lists/notes',colA=()=>db.collection(PA()),colN=()=>db.collection(PN()),dA=id=>db.doc(PA()+'/'+id),dN=id=>db.doc(PN()+'/'+id);
+let busy=false;
+async function flush(){if(!db||!me||busy)return;busy=true;let err=false;
+ try{for(const id of Object.keys(S.pa)){const a=S.a[id];if(!a){delete S.pa[id];continue}try{await dA(id).set(JSON.parse(JSON.stringify(Object.assign({},a,{g:JSON.stringify(a.g),z:JSON.stringify(a.z||[])}))));delete S.pa[id]}catch(e){err=true}}
+  for(const id of Object.keys(S.pn)){const n=S.n[id];if(!n){delete S.pn[id];continue}try{await dN(id).set(Object.assign({},n));delete S.pn[id]}catch(e){err=true}}
+  const keep=[];for(const k of S.del){const[t,id]=k.split(':');try{await(t==='a'?dA(id):dN(id)).delete()}catch(e){err=true;keep.push(k)}}S.del=keep}
+ finally{busy=false;save();setSync(err?'pend':'ok')}}
+function setSync(s){sync=s;const el=document.getElementById('fsync');if(el)el.textContent=syncTxt()}
+const syncTxt=()=>{const p=Object.keys(S.pa).length+Object.keys(S.pn).length+S.del.length;
+ return sync==='ok'&&!p?'Guardado en tu cuenta: lo ves en cualquier dispositivo.':db?'Guardado en este dispositivo; '+(p?p+' cambio(s) se suben':'se sincroniza')+' al tener señal.':'Guardado en este dispositivo.'};
+function merge(kind,snap){if(!snap||snap.metadata&&snap.metadata.fromCache)return;
+ const seen=new Set();for(const d of snap.docs){let v=d.data();if(!v)continue;v=Object.assign({},v);const id=v.id||d.id;seen.add(id);
+  if(kind==='a'){if(S.pa[id]||S.del.includes('a:'+id))continue;try{v.g=typeof v.g==='string'?JSON.parse(v.g):v.g;v.z=typeof v.z==='string'?JSON.parse(v.z):(v.z||[])}catch(e){continue}S.a[id]=v}
+  else{if(S.pn[id]||S.del.includes('n:'+id))continue;S.n[id]=v}}
+ const M=kind==='a'?S.a:S.n,P=kind==='a'?S.pa:S.pn;for(const id of Object.keys(M))if(!seen.has(id)&&!P[id]&&M[id].sy)delete M[id];
+ for(const id of seen)if(M[id])M[id].sy=1;
+ save();drawLayers();if(mode==='f'&&!document.activeElement?.closest('#body form'))render()}
+(async()=>{try{if(!window.claude||!claude.use)return;const[d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;
+ me=await u.id();if(!me)return;db=d;setSync('pend');
+ colA().onSnapshot(s=>merge('a',s),()=>setSync('pend'));colN().onSnapshot(s=>merge('n',s),()=>setSync('pend'));flush()}catch(e){}})();
+addEventListener('online',flush);setInterval(()=>{if(Object.keys(S.pa).length+Object.keys(S.pn).length+S.del.length)flush()},45000);
+
+// ---------- respaldo ----------
+const csvq=v=>{v=String(v??'');return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+function csv(){const H=['Tipo de registro','Nombre','Cliente/Prospecto','Estatus','Tipo de cliente','Etapa de venta','Agrícola o productor','Contacto','Teléfono','Acres','Latitud','Longitud','Cultivo','Variedad','Siembra','Cosecha','Fecha nota','Tipo nota','Nota','Próximo seguimiento'];const R=[H];
+ for(const a of Object.values(S.a)){const c=cen(a.g),base=[a.n,a.r||'Prospecto',a.ac||'Activo',a.ty,a.s,a.f,a.c,a.p];
+  R.push(['Registro',...base,a.g.length>2?Math.round(acres(a.g)):'',c[0].toFixed(6),c[1].toFixed(6),'','','','','','','','']);
+  for(const z of a.z||[])R.push(['Zona de cultivo',...base,Math.round(acres(z.g)),cen(z.g)[0].toFixed(6),cen(z.g)[1].toFixed(6),z.c,z.v,z.sd,z.hd,'','',z.x,'']);
+  for(const n of notesOf(a.id).reverse()){const z=(a.z||[]).find(z=>z.id===n.z);R.push(['Bitácora',...base,'',c[0].toFixed(6),c[1].toFixed(6),z?z.c:'','','','',new Date(n.t).toLocaleString('es-MX'),n.k,n.x,n.f])}}
+ return'\ufeff'+R.map(r=>r.map(csvq).join(',')).join('\r\n')}
+const xq=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+const kc=g=>g.concat([g[0]]).map(p=>p[1]+','+p[0]+',0').join(' ');
+function kml(){let k='<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Clientes y áreas</name>'+
+ '<Style id="a"><LineStyle><color>ffffe500</color><width>3</width></LineStyle><PolyStyle><color>3300e5ff</color></PolyStyle></Style><Style id="z"><LineStyle><color>ff0ad6ff</color><width>2</width></LineStyle><PolyStyle><color>660ad6ff</color></PolyStyle></Style>';
+ for(const a of Object.values(S.a)){const d=[a.r||'Prospecto',a.ac||'Activo',a.ty,a.s,a.f,a.c,a.p].filter(Boolean).join(' · ')+notesOf(a.id).map(n=>'\n'+new Date(n.t).toLocaleDateString('es-MX')+' '+n.k+': '+n.x).join('');
+  k+='<Folder><name>'+xq(a.n||'Sin nombre')+'</name><Placemark><name>'+xq(a.n||'Sin nombre')+'</name><description>'+xq(d)+'</description>'+(a.g.length>2?'<styleUrl>#a</styleUrl><Polygon><outerBoundaryIs><LinearRing><coordinates>'+kc(a.g)+'</coordinates></LinearRing></outerBoundaryIs></Polygon>':'<Point><coordinates>'+a.g[0][1]+','+a.g[0][0]+',0</coordinates></Point>')+'</Placemark>';
+  for(const z of a.z||[])k+='<Placemark><name>'+xq(z.c||'Zona')+(z.v?' · '+xq(z.v):'')+'</name><description>'+xq([z.sd&&'Siembra '+z.sd,z.hd&&'Cosecha '+z.hd,z.x].filter(Boolean).join(' · '))+'</description><styleUrl>#z</styleUrl><Polygon><outerBoundaryIs><LinearRing><coordinates>'+kc(z.g)+'</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>';
+  k+='</Folder>'}
+ return k+'</Document></kml>'}
+async function dl(kind,btn){const d=new Date().toISOString().slice(0,10),fn=kind==='csv'?'clientes-y-bitacora-'+d+'.csv':kind==='json'?'respaldo-completo-'+d+'.json':'clientes-y-areas-'+d+'.kml',data=kind==='csv'?csv():kind==='json'?JSON.stringify({v:1,a:S.a,n:S.n}):kml(),old=btn.textContent;
+ try{const D=window.claude&&claude.use?await claude.use('downloads'):null;if(D){await D.save({filename:fn,data});btn.textContent='Listo';setTimeout(()=>btn.textContent=old,2500);return}}catch(e){btn.textContent='No se descargó';setTimeout(()=>btn.textContent=old,2500);return}
+ const u=URL.createObjectURL(new Blob([data],{type:kind==='csv'?'text/csv':'application/vnd.google-earth.kml+xml'}));const a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+// ---------- panel ----------
+function open(id){selA=id;setMode('f');const a=S.a[id];if(a&&!drawing&&!map.getBounds().contains(L.latLngBounds(a.g)))map.flyToBounds(a.g,{padding:[40,40],duration:.5,maxZoom:16})}
+const cropList=()=>{const s=new Set();for(const z of Object.values(Z))for(const r of z.rows||[])if(!r.f)s.add(strip(r.n).replace(/^\*/,''));for(const k of VEGK)s.add(k);return[...s].sort((a,b)=>a.localeCompare(b,'es'))};
+function listHTML(){const A=Object.values(S.a).filter(a=>!FL||(FL.startsWith('t:')?a.ty===FL.slice(2):FL==='Activo'||FL==='Inactivo'?(a.ac||'Activo')===FL:(a.r||'Prospecto')===FL)).map(a=>{const ns=notesOf(a.id);return{a,ns,last:ns[0]?.t||a.u,nx:nextOf(a.id)}}).sort((x,y)=>y.last-x.last);const now=new Date().toISOString().slice(0,10);
+ return`<div class="fhead"><button class="btn big" id="newA">+ Delimitar área agrícola</button><div class="pb"><button class="btn g" data-new="Cliente">+ Agregar cliente</button><button class="btn g" data-new="Prospecto">+ Agregar prospecto</button></div>${Object.keys(S.a).length?`<div class="ff" style="padding:8px 12px"><label>Mostrar<select id="fflt">${[['','Todos'],['Cliente','Clientes'],['Prospecto','Prospectos'],['Activo','Activos'],['Inactivo','Inactivos'],...CT.map(t=>['t:'+t,t])].map(([v,t])=>`<option value="${esc(v)}"${v===FL?' selected':''}>${esc(t)}</option>`).join('')}</select></label></div>`:''}<p class="pm" id="fsync">${syncTxt()}</p>${Object.keys(S.a).length?'<div class="pb"><button class="btn g" data-dl="csv">Descargar respaldo Excel</button><button class="btn g" data-dl="kml">Descargar para Google Earth</button><button class="btn g" data-dl="json">Respaldo completo</button></div>':''}<div class="pb"><label class="btn g" style="cursor:pointer">Restaurar respaldo<input type="file" id="fimp" accept=".json,application/json" hidden></label></div></div>
+ ${A.length?'':`<div class="empty"><b>Aún no tienes áreas.</b><p>Acércate en el mapa a la agrícola que visitaste, toca <b>Delimitar nueva área</b> y marca su contorno punto por punto (o camina el borde con <b>Punto en mi ubicación</b>). Dentro del área puedes marcar zonas de cultivo y llevar tu bitácora de visitas.</p></div>`}
+ ${A.map(({a,ns,last,nx})=>`<button class="zone fa" data-a="${a.id}"><span class="sq" style="background:${col(a)}"></span><span><b>${esc(a.n||'Sin nombre')}</b> ${rtag(a)}<small>${esc([a.ty,a.s,a.f,(a.z||[]).map(z=>z.c).filter(Boolean).join(', ')].filter(Boolean).join(' · ')||'Sin datos aún')}</small><small>${ns.length} nota${ns.length===1?'':'s'} · última ${fdt(last)}${nx?` · <span class="${nx<now?'late':'nxt'}">seguimiento ${fdt(nx+'T12:00')}</span>`:''}</small></span><span class="d">${a.g.length>2?nf(acres(a.g)):'—'}<small>${a.g.length>2?'acres · ':''}${big(hav(O.ll,cen(a.g)))}</small></span></button>`).join('')}`}
+function areaHTML(a){const ns=notesOf(a.id),c=cen(a.g),ll=c[0].toFixed(6)+','+c[1].toFixed(6),za=(a.z||[]).reduce((s,z)=>s+acres(z.g),0);
+ const crops=cropList();
+ return`<button class="back" id="fback">‹ Clientes y áreas</button>
+ <h2 style="font-size:32px">${esc(a.n||'Sin nombre')}</h2><p class="sub">${rtag(a)} ${esc([a.ty,a.s,a.f].filter(Boolean).join(' · '))}</p>
+ ${a.g.length<3?'':`<div class="kpis"><div class="kpi"><b>${nf(acres(a.g))}</b><span>acres delimitados (${nf(acres(a.g)*0.4047)} ha)</span></div><div class="kpi"><b>${(a.z||[]).length}</b><span>zonas de cultivo · ${nf(za)} acres</span></div></div>`}
+ <div class="pb"><a class="btn" href="${gdir(ll)}" target="_blank" rel="noopener">Cómo llegar</a><a class="btn g" href="https://www.google.com/maps/@${ll},700m/data=!3m1!1e3" target="_blank" rel="noopener">Ver en Google Maps satélite</a><button class="btn g" data-copy="${esc((a.n?a.n+' — ':'')+ll+' — https://maps.google.com/?q='+ll)}">Copiar ubicación</button></div>
+ <form class="ff" id="fA"${editA?'':' hidden'}><h3>Datos del cliente o prospecto</h3>
+  <label>Nombre (rancho, empresa o persona)<input name="n" value="${esc(a.n)}" placeholder="Ej. Rancho Las Palmas, lote norte" autocomplete="off"></label>
+  <div class="two"><label>Cliente o prospecto<select name="r">${RL.map(s=>`<option${s===(a.r||'Prospecto')?' selected':''}>${s}</option>`).join('')}</select></label><label>Estatus<select name="ac">${AC.map(s=>`<option${s===(a.ac||'Activo')?' selected':''}>${s}</option>`).join('')}</select></label></div>
+  <label>Tipo de cliente<select name="ty">${CT.map(s=>`<option${s===a.ty?' selected':''}>${s}</option>`).join('')}</select></label>
+  <label>Agrícola o productor<input name="f" value="${esc(a.f)}" autocomplete="off"></label>
+  <div class="two"><label>Contacto<input name="c" value="${esc(a.c)}" autocomplete="off"></label><label>Teléfono<input name="p" type="tel" value="${esc(a.p)}" autocomplete="off"></label></div>
+  <label>Etapa de venta<select name="s">${ST.map(s=>`<option${s===a.s?' selected':''}>${s}</option>`).join('')}</select></label>
+  <div class="pb"><button class="btn" type="submit">Guardar datos</button>${a.n?'<button class="btn g" type="button" id="fAx">Cerrar</button>':''}</div></form>
+ ${editA?'':`<div class="fdat">${a.c?`<p><b>Contacto:</b> ${esc(a.c)}</p>`:''}${a.p?`<p><b>Tel.:</b> <a href="tel:${esc(a.p.replace(/[^\d+]/g,''))}">${esc(a.p)}</a></p>`:''}<div class="pb"><button class="btn g" id="fAe">Editar datos</button><button class="btn g" id="fAr">${a.g.length>2?'Redibujar contorno':'Delimitar su área agrícola'}</button></div></div>`}
+ <h3>Zonas de cultivo</h3>
+ ${(a.z||[]).map(z=>zoneForm===z.id?`<form class="ff zf" data-z="${z.id}"><label>Cultivo<input name="c" list="crl" value="${esc(z.c)}" placeholder="Ej. Cebolla" autocomplete="off" required></label><label>Variedad o híbrido<input name="v" value="${esc(z.v)}" autocomplete="off"></label>
+   <div class="two"><label>Siembra<input name="sd" type="date" value="${esc(z.sd)}"></label><label>Cosecha estimada<input name="hd" type="date" value="${esc(z.hd)}"></label></div>
+   <label>Notas de la zona<textarea name="x" rows="2">${esc(z.x)}</textarea></label><p class="pm">${nf(acres(z.g))} acres</p>
+   <div class="pb"><button class="btn" type="submit">Guardar zona</button><button class="btn g" type="button" data-zdel="${z.id}">${confirmDel==='z'+z.id?'Toca otra vez para borrar':'Borrar zona'}</button></div></form>`
+  :`<div class="co fz${selZ===z.id?' on':''}" data-zs="${z.id}"><span class="sq" style="background:${zcol(z.c)};display:inline-block;vertical-align:-2px;margin-right:8px"></span><b>${esc(z.c||'Zona sin cultivo')}</b>${z.v?' · '+esc(z.v):''} <small>${nf(acres(z.g))} acres${z.sd?' · siembra '+fdt(z.sd+'T12:00'):''}${z.hd?' · cosecha '+fdt(z.hd+'T12:00'):''}</small>${z.x?`<small>${esc(z.x)}</small>`:''}<div class="pb"><button class="btn g" data-zed="${z.id}">Editar</button></div></div>`).join('')}
+ <datalist id="crl">${crops.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+ <div class="pb"><button class="btn" id="newZ">+ Marcar zona de cultivo</button></div>
+ <h3>Bitácora</h3>
+ <form class="ff" id="fN"><div class="two"><label>Tipo<select name="k">${TY.map(t=>`<option>${t}</option>`).join('')}</select></label><label>Fecha<input name="t" type="datetime-local" value="${today()}"></label></div>
+  ${(a.z||[]).length?`<label>Zona<select name="z"><option value="">Toda el área</option>${a.z.map(z=>`<option value="${z.id}"${selZ===z.id?' selected':''}>${esc(z.c||'Zona')}${z.v?' · '+esc(z.v):''}</option>`).join('')}</select></label>`:''}
+  <label>Nota<textarea name="x" rows="4" placeholder="Qué viste, con quién hablaste, qué necesita, acuerdos…" required></textarea></label>
+  <label>Próximo seguimiento (opcional)<input name="f" type="date"></label>
+  <div class="pb"><button class="btn" type="submit">Guardar en bitácora</button></div></form>
+ <div class="log">${ns.length?ns.map(n=>{const z=(a.z||[]).find(z=>z.id===n.z);return`<div class="le"><div class="lh"><span class="lt">${esc(n.k)}</span>${z?`<span class="stg">${esc(z.c||'Zona')}</span>`:''}<time>${fdtt(n.t)}</time></div><p>${esc(n.x).replace(/\n/g,'<br>')}</p>${n.f?`<small>Seguimiento: ${fdt(n.f+'T12:00')}</small>`:''}<button class="lnk" data-ndel="${n.id}">${confirmDel==='n'+n.id?'Toca otra vez para borrar':'Borrar'}</button></div>`}).join(''):'<p class="pm">Sin notas todavía.</p>'}</div>
+ <p class="pm" id="fsync" style="margin-top:20px">${syncTxt()}</p>
+ <div class="pb" style="margin-top:24px"><button class="btn g dang" id="fdel">${confirmDel==='a'+a.id?'Toca otra vez para borrar el registro y su bitácora':'Borrar registro'}</button></div>`}
+function renderF(){const a=selA&&S.a[selA];body.innerHTML=a?areaHTML(a):listHTML();bindP()}
+function bindP(){const $=id=>document.getElementById(id);
+ $('newA')&&($('newA').onclick=()=>startDraw('a'));
+ $('fimp')&&($('fimp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());let k=0;for(const[id,a]of Object.entries(j.a||{}))if(a&&Array.isArray(a.g)&&!S.a[id]){S.a[id]=a;S.pa[id]=1;k++}for(const[id,n]of Object.entries(j.n||{}))if(n&&!S.n[id]){S.n[id]=n;S.pn[id]=1}save();flush();drawLayers();setMode('f');const el=document.getElementById('fsync');if(el)el.textContent=k+' registro(s) restaurados.'}catch(x){const el=document.getElementById('fsync');if(el)el.textContent='Ese archivo no es un respaldo válido.'}});
+ for(const b of body.querySelectorAll('[data-dl]'))b.onclick=()=>dl(b.dataset.dl,b);
+ for(const b of body.querySelectorAll('[data-new]'))b.onclick=()=>startDraw('p',null,b.dataset.new);
+ $('fflt')&&($('fflt').onchange=e=>{FL=e.target.value;renderF()});
+ $('fback')&&($('fback').onclick=()=>{selA=null;selZ=null;editA=false;zoneForm=null;confirmDel=null;drawLayers();renderF()});
+ $('newZ')&&($('newZ').onclick=()=>startDraw('z',selA));
+ $('fAe')&&($('fAe').onclick=()=>{editA=true;renderF()});
+ $('fAx')&&($('fAx').onclick=()=>{editA=false;renderF()});
+ $('fAr')&&($('fAr').onclick=()=>startDraw('r',selA));
+ $('fdel')&&($('fdel').onclick=()=>{if(confirmDel==='a'+selA){delA(selA);selA=null;confirmDel=null}else confirmDel='a'+selA;renderF()});
+ const fa=$('fA');if(fa)fa.onsubmit=e=>{e.preventDefault();const a=S.a[selA],d=new FormData(fa);for(const k of['n','f','c','p','s','r','ac','ty'])a[k]=String(d.get(k)||'').trim();a.u=Date.now();editA=false;put(a.id);renderF()};
+ for(const f of body.querySelectorAll('form.zf'))f.onsubmit=e=>{e.preventDefault();const a=S.a[selA],z=a.z.find(z=>z.id===f.dataset.z),d=new FormData(f);for(const k of['c','v','sd','hd','x'])z[k]=String(d.get(k)||'').trim();a.u=Date.now();zoneForm=null;put(a.id);renderF()};
+ const fn=$('fN');if(fn)fn.onsubmit=e=>{e.preventDefault();const d=new FormData(fn),x=String(d.get('x')||'').trim();if(!x)return;const id=uid(),t=d.get('t')?new Date(d.get('t')).getTime():Date.now();
+  S.n[id]={id,a:selA,t:isFinite(t)?t:Date.now(),k:String(d.get('k')),z:String(d.get('z')||''),x,f:String(d.get('f')||'')};const a=S.a[selA];a.u=Date.now();put(a.id);putN(id);renderF()}}
+body.addEventListener('click',e=>{if(mode!=='f')return;const t=e.target;
+ const fa=t.closest('.fa');if(fa){open(fa.dataset.a);return}
+ const ze=t.closest('[data-zed]');if(ze){zoneForm=ze.dataset.zed;selZ=zoneForm;drawLayers();renderF();return}
+ const zd=t.closest('[data-zdel]');if(zd){const id=zd.dataset.zdel;if(confirmDel==='z'+id){const a=S.a[selA];a.z=a.z.filter(z=>z.id!==id);a.u=Date.now();confirmDel=null;zoneForm=null;put(a.id)}else confirmDel='z'+id;renderF();return}
+ const nd=t.closest('[data-ndel]');if(nd){const id=nd.dataset.ndel;if(confirmDel==='n'+id){delN(id);confirmDel=null}else confirmDel='n'+id;renderF();return}
+ const zs=t.closest('[data-zs]');if(zs&&!t.closest('button')){selZ=zs.dataset.zs;drawLayers();const a=S.a[selA],z=a.z.find(z=>z.id===selZ);if(z)map.flyToBounds(z.g,{padding:[60,60],maxZoom:17,duration:.5});renderF()}});
+drawLayers();
+return{render:renderF,get drawing(){return!!drawing},addPt,drawLayers,count:()=>Object.keys(S.a).length,startDraw};
+})();
+
+document.getElementById('oname').textContent=O.n;applyST();drawO();filtB();setMode(mode,true);render();
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+// Clave de ArcGIS Location Platform (solo Basemaps).
+const ESRI_KEY='AAPTa7ADr6Ofk_DIVFItEHdRjTA..6NqaumupfL-Klb9sP77Vt8ocbp2UdOCRiG1-m645FppoGqYKhEQM7v8toANvNNUuSiuj53siATGlgAt1PUwew2D3NlHwCgmN5M2VNAf718y4k9TDgr-j6xEX2_Xn1DnFgWDWxxv2cwS7q5kzk0srQtCmmZn6VC_0c0O7zr7jPcJeK_-7a8nVyP6fslcx7BAfxXpT7oML5T8a8azPpeBrlu1OcTVvkgGqTtTsoxnsbCo8vYTaHSx_Iyjr2ZRoAT1_bKNvb3ue';

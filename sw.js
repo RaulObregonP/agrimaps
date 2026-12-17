@@ -1,0 +1,6 @@
+const V='ag-56d1e158',CORE=['recent.js', 'countydata.js', 'index.html', 'districts.js', 'zones.js', 'manifest.json', 'counties.js', 'vegdata.js', 'companies.js', 'config.js', 'mx.js', 'lib/leaflet.js', 'lib/leaflet.css', 'lib/images/layers.png', 'lib/images/layers-2x.png', 'lib/images/marker-icon-2x.png', 'lib/images/marker-shadow.png', 'lib/images/marker-icon.png'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(['./',...CORE])).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!=='ag-tiles').map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
+ if(/\/(tiles|crop)\//.test(u.pathname)){e.respondWith(caches.open('ag-tiles').then(c=>c.match(e.request).then(r=>r||fetch(e.request).then(n=>{if(n.ok)c.put(e.request,n.clone());return n}))));return}
+ e.respondWith(fetch(e.request).then(n=>{if(n.ok){const cl=n.clone();caches.open(V).then(c=>c.put(e.request,cl))}return n}).catch(()=>caches.match(e.request).then(r=>r||caches.match('./'))))});
