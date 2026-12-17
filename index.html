@@ -459,8 +459,19 @@ const S2=(()=>{const SV='https://sentinel.arcgis.com/arcgis/rest/services/Sentin
  map.on('overlayadd overlayremove',e=>{if(e.layer===rgb||e.layer===ndvi)setTimeout(sync,0)});
  map.on('moveend',()=>{if(!on())return;clearTimeout(qt);qt=setTimeout(dates,700)});
  return{rgb,ndvi}})();
+const WB=(()=>{const CF='https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json';let rel=null,list=null;try{rel=localStorage.getItem('agtx-wb')}catch(e){}
+ map.createPane('wbPane');map.getPane('wbPane').style.zIndex=240;
+ const lay=L.tileLayer('',{pane:'wbPane',maxZoom:22,maxNativeZoom:19,attribution:'Imagen histórica: Esri World Imagery Wayback'});
+ const url=()=>'https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/'+rel+'/{z}/{y}/{x}';
+ const box=L.control({position:'topright'});box.onAdd=()=>{const d=L.DomUtil.create('div','s2box');L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);d.innerHTML='<b>Imagen histórica (alta resolución)</b><select id="wbd" aria-label="Versión"><option>Cargando versiones…</option></select><small>Cada versión es la foto de Esri publicada en esa fecha. Si se ve igual que otra, no hubo vuelo nuevo en esta zona.</small>';return d};
+ async function load(){if(!list){try{const j=await fetch(CF).then(r=>r.json());list=Object.entries(j).map(([k,v])=>({k,d:(v.itemTitle.match(/(\d{4}-\d{2}-\d{2})/)||[])[1]})).filter(x=>x.d).sort((a,b)=>b.d.localeCompare(a.d))}catch(e){list=null}}
+  const el=document.getElementById('wbd');if(!el)return;if(!list){el.innerHTML='<option>No se pudieron cargar las versiones</option>';return}
+  if(!rel||!list.some(x=>x.k===rel))rel=list[0].k;let g='',h='';for(const x of list){const y=x.d.slice(0,4);if(y!==g){if(g)h+='</optgroup>';h+=`<optgroup label="${y}">`;g=y}h+=`<option value="${x.k}"${x.k===rel?' selected':''}>${new Date(x.d+'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})}</option>`}
+  el.innerHTML=h+'</optgroup>';el.onchange=()=>{rel=el.value;try{localStorage.setItem('agtx-wb',rel)}catch(e){}lay.setUrl(url())};lay.setUrl(url())}
+ map.on('overlayadd',e=>{if(e.layer===lay){box.addTo(map);load()}});map.on('overlayremove',e=>{if(e.layer===lay)box.remove()});
+ return lay})();
 
-map.attributionControl.setPrefix(false);L.control.scale({imperial:true,metric:true}).addTo(map);L.control.layers(esri?{'Satélite detallado (Esri)':esri,'Sentinel-2 2025 (solo vista general)':sat}:null,Object.assign({'Imagen reciente Sentinel-2 (elige fecha)':S2.rgb,'Vigor del cultivo NDVI (Sentinel-2)':S2.ndvi},REF?{'Nombres de ciudades y lugares':REF.c,'Ríos y agua':REF.r,'Carreteras, caminos y brechas':REF.w}:{},{'Zonas hortícolas':zones,'Tierras de cultivo (satélite)':crop,'Condados y municipios (límites)':ctyL,'Estados de México (límites)':stL,'Distritos agrícolas USDA':usda,'Ciudades':cities,'Anillos de distancia':rings,'Empacadores y embarcadores':BL.e,'Semillas e insumos':BL.s,'Cooperativas y tiendas agrícolas':BL.d,'Compradores y procesadores':BL.c,'Prospectos Ahern':BL.p}),{collapsed:true,position:'topright'}).addTo(map);
+map.attributionControl.setPrefix(false);L.control.scale({imperial:true,metric:true}).addTo(map);L.control.layers(esri?{'Satélite detallado (Esri)':esri,'Sentinel-2 2025 (solo vista general)':sat}:null,Object.assign({'Imagen histórica alta resolución 2014–hoy (Esri)':WB,'Imagen reciente Sentinel-2 (elige fecha)':S2.rgb,'Vigor del cultivo NDVI (Sentinel-2)':S2.ndvi},REF?{'Nombres de ciudades y lugares':REF.c,'Ríos y agua':REF.r,'Carreteras, caminos y brechas':REF.w}:{},{'Zonas hortícolas':zones,'Tierras de cultivo (satélite)':crop,'Condados y municipios (límites)':ctyL,'Estados de México (límites)':stL,'Distritos agrícolas USDA':usda,'Ciudades':cities,'Anillos de distancia':rings,'Empacadores y embarcadores':BL.e,'Semillas e insumos':BL.s,'Cooperativas y tiendas agrícolas':BL.d,'Compradores y procesadores':BL.c,'Prospectos Ahern':BL.p}),{collapsed:true,position:'topright'}).addTo(map);
 
 const lz=()=>map.getContainer().classList.toggle('lowz',map.getZoom()<(innerWidth<600?6.5:5.5));map.on('zoomend',lz);lz();
 // popups
