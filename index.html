@@ -534,7 +534,7 @@ body.addEventListener('click',e=>{if(mode==='f')return;const b=e.target.closest(
 function show(k,fly=true){wxP=null;if(mode!=='x')setMode('x',true);sel=k;selC=null;restyle();render();top();if(fly)map.flyToBounds(lay[k].getBounds(),{padding:[30,30],duration:.6,maxZoom:8})}
 function showCounty(n){wxP=null;if(mode!=='x')setMode('x',true);selC=n;restyle();render();top()}
 let mode='x';try{mode=localStorage.getItem('agtx-mode')==='f'?'f':'x'}catch(e){}
-function setMode(m,quiet){mode=m;try{localStorage.setItem('agtx-mode',m)}catch(e){}document.getElementById('mX').setAttribute('aria-pressed',m==='x');document.getElementById('mF').setAttribute('aria-pressed',m==='f');document.getElementById('mF').textContent='Clientes y áreas'+(F.count()?' ('+F.count()+')':'');if(!quiet){render();body.scrollTop=0}}
+function setMode(m,quiet){mode=m;try{localStorage.setItem('agtx-mode',m)}catch(e){}document.getElementById('mX').setAttribute('aria-pressed',m==='x');document.getElementById('mF').setAttribute('aria-pressed',m==='f');if(!quiet){render();body.scrollTop=0}}
 document.getElementById('mX').onclick=()=>setMode('x');document.getElementById('mF').onclick=()=>setMode('f');
 // ===== Mis áreas: delimitar agrícolas, zonas de cultivo y bitácora =====
 const F=(()=>{
