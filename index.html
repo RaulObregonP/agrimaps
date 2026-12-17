@@ -397,34 +397,7 @@ for(const b of B){const m=L.circleMarker([b[3],b[4]],{radius:b[2]==='p'?8:b[2]==
  .on('click',e=>{L.DomEvent.stopPropagation(e);popB(b)}).addTo(BL[b[2]]);bm.push([b,m])}
 function filtB(){for(const[b,m] of bm){const g=BL[b[2]];if(!STV[b[9]]){g.removeLayer(m);continue}if(!g.hasLayer(m))g.addLayer(m);const ok=hav(O.ll,[b[3],b[4]])<=maxD;m.setStyle({opacity:ok?1:.2,fillOpacity:ok?1:.2})}}
 const BXM=d=>{let m=false;try{m=localStorage.getItem('agtx-boxmin')==='1'}catch(e){}const set=()=>{d.classList.toggle('min',m);const b=d.querySelector('.s2x');if(b)b.textContent=m?'▾':'▴'};setTimeout(()=>{set();d.querySelector('.s2h').onclick=()=>{m=!m;try{localStorage.setItem('agtx-boxmin',m?'1':'0')}catch(e){}set()}},0)};
-const REF=(()=>{if(!ESRI_KEY)return null;
- map.createPane('refPane');map.getPane('refPane').style.zIndex=450;map.getPane('refPane').style.pointerEvents='none';
- const G={c:L.layerGroup(),r:L.layerGroup(),w:L.layerGroup()};let on={};try{on=JSON.parse(localStorage.getItem('agtx-ref')||'{"c":1,"r":1,"w":1}')}catch(e){on={c:1,r:1,w:1}}
- let vl=null,ld=null,gl=null,ready=false;
- const WAT=/water|river|stream|canal|marine|lake|hydro|drain|ditch|creek|reservoir|wetland|bay|ocean|sea\b|dam\b/i,ROAD=/road|track|path|trail|street|highway|motorway|trunk|transport|rail|ferry|bridge|tunnel|route|shield|exit|ramp|unpaved|dirt/i;
- const cat=l=>{const k=(l.id||'')+' '+(l['source-layer']||'');return WAT.test(k)?'r':ROAD.test(k)?'w':'c'};
- const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
- function libs(){if(!ld){const c=document.createElement('link');c.rel='stylesheet';c.href='lib/maplibre-gl.css';document.head.appendChild(c);ld=load('lib/esri-leaflet.js').then(()=>load('lib/esri-leaflet-vector.js'))}return ld}
- function vis(){if(!gl||!ready)return;for(const l of gl.getStyle().layers){const v=on[(l.metadata&&l.metadata.agc)||cat(l)]?'visible':'none';try{gl.setLayoutProperty(l.id,'visibility',v)}catch(e){}}}
- async function rivers(){try{const st=gl.getStyle(),sid=Object.keys(st.sources).find(k=>st.sources[k].type==='vector');if(!sid)return;
-   const j=await fetch('https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/styles/osm/standard?token='+ESRI_KEY).then(r=>r.json());
-   const sk=Object.keys(j.sources||{}).find(k=>j.sources[k].type==='vector');if(!sk)return;
-   const first=(gl.getStyle().layers.find(l=>l.type==='symbol')||{}).id;
-   for(const l of j.layers||[])if(l.type==='line'&&l.source===sk&&WAT.test((l.id||'')+' '+(l['source-layer']||''))&&!gl.getLayer('agw-'+l.id)){
-    const n={id:'agw-'+l.id,type:'line',source:sid,'source-layer':l['source-layer'],filter:l.filter,minzoom:l.minzoom,maxzoom:l.maxzoom,layout:l.layout||{},metadata:{agc:'r'},paint:{'line-color':'#5ec8ff','line-width':l.paint&&l.paint['line-width']!=null?l.paint['line-width']:1.2,'line-opacity':.9}};
-    if(!n.filter)delete n.filter;if(n.minzoom==null)delete n.minzoom;if(n.maxzoom==null)delete n.maxzoom;try{gl.addLayer(n,first)}catch(e){}}
-   vis()}catch(e){}}
- async function sync(){const any=on.c||on.r||on.w;try{localStorage.setItem('agtx-ref',JSON.stringify(on))}catch(e){}
-  if(!any){if(vl&&map.hasLayer(vl))map.removeLayer(vl);return}
-  if(!vl){try{await libs()}catch(e){return}
-   vl=L.esri.Vector.vectorBasemapLayer('osm/hybrid-detail',{token:ESRI_KEY,version:2,language:'es',pane:'refPane'});
-   let n=0;const iv=setInterval(()=>{n++;const m=vl._maplibreGL&&vl._maplibreGL.getMaplibreMap();if(m&&m.isStyleLoaded()){clearInterval(iv);gl=m;ready=true;vis();rivers()}else if(n>200)clearInterval(iv)},300)}
-  if(!map.hasLayer(vl))vl.addTo(map);vis()}
- for(const k in G){if(on[k])G[k].addTo(map)}
- map.on('overlayadd overlayremove',e=>{for(const k in G)if(e.layer===G[k]){on[k]=e.type==='overlayadd'?1:0;sync()}});
- if(on.c||on.r||on.w)setTimeout(sync,300);
- return G})();
-const S2=(()=>{const SV='https://sentinel.arcgis.com/arcgis/rest/services/Sentinel2/ImageServer',PC='https://planetarycomputer.microsoft.com/api';let day='',DD={},pcLast=null;
+const REF=null;const S2=(()=>{const SV='https://sentinel.arcgis.com/arcgis/rest/services/Sentinel2/ImageServer',PC='https://planetarycomputer.microsoft.com/api';let day='',DD={},pcLast=null;
  const ESRI_FROM=Date.now()-13.5*30.4*864e5,BLK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
  const ex=e=>'expression='+encodeURIComponent(e)+'&asset_as_band=true';
  const K={rgb:{rf:'Natural Color with DRA',pc:'assets=visual&asset_bidx=visual%7C1%2C2%2C3&nodata=0'},
