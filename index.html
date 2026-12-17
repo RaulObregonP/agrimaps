@@ -755,7 +755,7 @@ const doneOf=id=>tasksOf(id).filter(t=>t.h).sort((x,y)=>y.h.localeCompare(x.h));
 const money=v=>'$'+Number(v||0).toLocaleString('es-MX',{maximumFractionDigits:0});
 function dirty(k){S.dirty[k]=Date.now();save();shSched()}
 function putT(id){const t=S.t[id];if(t)t.u=Date.now();dirty('t:'+id);renderF()}
-function delT(id){delete S.t[id];dirty('t:'+id)}
+function delT(id){for(const p of (S.t[id]&&S.t[id].p)||[])phDel(p);delete S.t[id];dirty('t:'+id)}
 let FV='list';try{FV=localStorage.getItem('agtx-fv')||'list'}catch(e){}
 const setFV=v=>{FV=v;try{localStorage.setItem('agtx-fv',v)}catch(e){}if(v!=='route')RT.clearLayers();renderF()};
 const RT=L.layerGroup().addTo(map);
@@ -770,11 +770,11 @@ const PURL={};
 async function phURL(id,n){if(PURL[id])return PURL[id];let b=await phGet(id);
  if(!b&&n&&n.pr&&n.pr[id]&&shOn()){try{const r=await shCall({op:'getphoto',fid:n.pr[id]});if(r.ok&&r.b64){b=new Blob([Uint8Array.from(atob(r.b64),c=>c.charCodeAt(0))],{type:'image/jpeg'});await phPut(id,b)}}catch(e){}}
  if(!b)return null;return PURL[id]=URL.createObjectURL(b)}
-function fillPhotos(){for(const im of body.querySelectorAll('img[data-ph]:not([src])')){const n=S.n[im.dataset.n];phURL(im.dataset.ph,n).then(u=>{if(u)im.src=u;else im.replaceWith(Object.assign(document.createElement('span'),{className:'phx',textContent:'Foto en otro dispositivo'}))})}}
+function fillPhotos(){for(const im of body.querySelectorAll('img[data-ph]:not([src])')){const n=im.dataset.t?S.t[im.dataset.t]:S.n[im.dataset.n];phURL(im.dataset.ph,n).then(u=>{if(u)im.src=u;else im.replaceWith(Object.assign(document.createElement('span'),{className:'phx',textContent:'Foto en otro dispositivo'}))})}}
 const phOv=document.createElement('div');phOv.id='phov';phOv.hidden=true;phOv.innerHTML='<img alt=""><button aria-label="Cerrar">✕</button>';document.body.appendChild(phOv);phOv.onclick=()=>{phOv.hidden=true};
-async function upPhotos(){if(!shOn())return;for(const n of Object.values(S.n))for(const id of n.p||[]){if(n.pr&&n.pr[id])continue;const b=await phGet(id);if(!b)continue;
+async function upPhotos(){if(!shOn())return;for(const n of [...Object.values(S.n),...Object.values(S.t)])for(const id of n.p||[]){if(n.pr&&n.pr[id])continue;const b=await phGet(id);if(!b)continue;
  const b64=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.readAsDataURL(b)});
- try{const r=await shCall({op:'photo',id,b64});if(r.ok&&r.fid){n.pr=Object.assign({},n.pr,{[id]:r.fid});n.u=Date.now();dirty('n:'+n.id)}}catch(e){return}}}
+ try{const r=await shCall({op:'photo',id,b64});if(r.ok&&r.fid){n.pr=Object.assign({},n.pr,{[id]:r.fid});n.u=Date.now();dirty((S.t[n.id]===n?'t:':'n:')+n.id)}}catch(e){return}}}
 
 // ---------- calculadora de semilla ----------
 // Valores de referencia por acre (ajustables); u = semillas por bolsa o sobre
@@ -813,11 +813,16 @@ function laborHTML(a){const P=pendOf(a.id),D=doneOf(a.id),now=ymd();const zn=id=
   ${(a.z||[]).length?`<label>Zona<select name="z"><option value="">Toda el área</option>${a.z.map(z=>`<option value="${z.id}"${selZ===z.id?' selected':''}>${esc(z.c||'Zona')}${z.v?' · '+esc(z.v):''}</option>`).join('')}</select></label>`:''}
   <label>Detalle<textarea name="x" rows="2" placeholder="Producto, dosis, cantidad, quién la hace…"></textarea></label>
   <label class="chk"><input type="checkbox" name="h"> Ya está hecha</label>
+  <label class="btn g phl" style="cursor:pointer;justify-self:start">📷 Agregar fotos<input name="ph" type="file" accept="image/*" multiple hidden></label><div id="tphprev" class="phs"></div>
   <div class="pb"><button class="btn" type="submit">Agregar labor</button></div></form>
- ${P.length?`<p class="pm"><b>Por hacer (${P.length})</b></p>${P.map(t=>`<div class="le tk"><div class="lh"><span class="lt${t.d&&t.d<now?' late':t.d===now?' hoy':''}">${esc(t.k)}</span>${zn(t.z)}<time>${t.d?(t.d<now?'Vencida · ':t.d===now?'Hoy · ':'')+fdt(t.d+'T12:00'):'Sin fecha'}</time></div>${t.x?`<p>${esc(t.x).replace(/\n/g,'<br>')}</p>`:''}<div class="pb"><button class="btn g" data-tdone="${t.id}">Marcar hecha</button><button class="lnk" data-tdel="${t.id}">${confirmDel==='t'+t.id?'Toca otra vez para borrar':'Borrar'}</button></div></div>`).join('')}`:'<p class="pm">Sin labores pendientes.</p>'}
- ${D.length?`<details class="f"><summary>Hechas (${D.length})</summary>${D.map(t=>`<div class="le tk"><div class="lh"><span class="lt ok">✓ ${esc(t.k)}</span>${zn(t.z)}<time>${fdt(t.h+'T12:00')}</time></div>${t.x?`<p>${esc(t.x).replace(/\n/g,'<br>')}</p>`:''}<div class="pb"><button class="lnk" data-tundo="${t.id}">Marcar como pendiente</button><button class="lnk" data-tdel="${t.id}">${confirmDel==='t'+t.id?'Toca otra vez para borrar':'Borrar'}</button></div></div>`).join('')}</details>`:''}`}
-function bindLabor(){const f=document.getElementById('fT');if(!f)return;f.onsubmit=e=>{e.preventDefault();const d=new FormData(f),id=uid(),dt=String(d.get('d')||'');
- S.t[id]={id,a:selA,k:String(d.get('k')),z:String(d.get('z')||''),x:String(d.get('x')||'').trim(),d:dt,h:d.get('h')?(dt||ymd()):'',t:Date.now(),u:Date.now()};const a=S.a[selA];a.u=Date.now();put(a.id);putT(id)}}
+ ${P.length?`<p class="pm"><b>Por hacer (${P.length})</b></p>${P.map(t=>`<div class="le tk"><div class="lh"><span class="lt${t.d&&t.d<now?' late':t.d===now?' hoy':''}">${esc(t.k)}</span>${zn(t.z)}<time>${t.d?(t.d<now?'Vencida · ':t.d===now?'Hoy · ':'')+fdt(t.d+'T12:00'):'Sin fecha'}</time></div>${t.x?`<p>${esc(t.x).replace(/\n/g,'<br>')}</p>`:''}${(t.p||[]).length?`<div class="phs">${t.p.map(id=>`<img data-ph="${id}" data-t="${t.id}" alt="Foto">`).join('')}</div>`:''}<div class="pb"><button class="btn g" data-tdone="${t.id}">Marcar hecha</button><label class="lnk" style="cursor:pointer">📷 Agregar foto<input type="file" accept="image/*" multiple hidden data-tph="${t.id}"></label><button class="lnk" data-tdel="${t.id}">${confirmDel==='t'+t.id?'Toca otra vez para borrar':'Borrar'}</button></div></div>`).join('')}`:'<p class="pm">Sin labores pendientes.</p>'}
+ ${D.length?`<details class="f"><summary>Hechas (${D.length})</summary>${D.map(t=>`<div class="le tk"><div class="lh"><span class="lt ok">✓ ${esc(t.k)}</span>${zn(t.z)}<time>${fdt(t.h+'T12:00')}</time></div>${t.x?`<p>${esc(t.x).replace(/\n/g,'<br>')}</p>`:''}${(t.p||[]).length?`<div class="phs">${t.p.map(id=>`<img data-ph="${id}" data-t="${t.id}" alt="Foto">`).join('')}</div>`:''}<div class="pb"><label class="lnk" style="cursor:pointer">📷 Agregar foto<input type="file" accept="image/*" multiple hidden data-tph="${t.id}"></label><button class="lnk" data-tundo="${t.id}">Marcar como pendiente</button><button class="lnk" data-tdel="${t.id}">${confirmDel==='t'+t.id?'Toca otra vez para borrar':'Borrar'}</button></div></div>`).join('')}</details>`:''}`}
+async function savePh(files){const ids=[];for(const f of files){try{const b=await shrink(f),pid=uid();await phPut(pid,b);ids.push(pid)}catch(e){}}return ids}
+function bindLabor(){const f=document.getElementById('fT');if(!f)return;
+ f.ph.onchange=()=>{const pv=document.getElementById('tphprev');pv.innerHTML='';for(const x of f.ph.files){const im=document.createElement('img');im.src=URL.createObjectURL(x);pv.appendChild(im)}};
+ f.onsubmit=async e=>{e.preventDefault();const d=new FormData(f),id=uid(),dt=String(d.get('d')||''),fl=[...f.ph.files];const btn=f.querySelector('[type=submit]');if(fl.length){btn.disabled=true;btn.textContent='Guardando fotos…'}const pids=await savePh(fl);
+ S.t[id]={id,a:selA,k:String(d.get('k')),z:String(d.get('z')||''),x:String(d.get('x')||'').trim(),d:dt,h:d.get('h')?(dt||ymd()):'',p:pids,t:Date.now(),u:Date.now()};const a=S.a[selA];a.u=Date.now();put(a.id);putT(id)};
+ for(const inp of body.querySelectorAll('input[data-tph]'))inp.onchange=async()=>{const t=S.t[inp.dataset.tph];if(!t||!inp.files.length)return;inp.closest('label').firstChild.textContent='Guardando… ';const ids=await savePh([...inp.files]);t.p=(t.p||[]).concat(ids);putT(t.id)}}
 
 // ---------- vistas de la pestaña ----------
 const VT=[['list','Registros'],['agenda','Agenda'],['tasks','Labores'],['route','Ruta del día'],['dash','Tablero'],['sync','Sincronizar']];
@@ -984,8 +989,8 @@ function tablas(v) {
   esc('Zonas de cultivo', ['Cliente', 'Cultivo', 'Variedad', 'Siembra', 'Cosecha', 'Notas'], Z);
   esc('Bitácora', ['Fecha', 'Cliente', 'Tipo', 'Nota', 'Monto', 'Seguimiento', 'Fotos'],
     N.sort((x, y) => y.t - x.t).map(n => [f(n.t), (A[n.a] || {}).n || '', n.k, n.x, n.m || '', n.f || '', (n.p || []).length]));
-  esc('Labores', ['Fecha programada', 'Cliente', 'Labor', 'Detalle', 'Hecha'],
-    T.sort((x, y) => String(x.d).localeCompare(String(y.d))).map(t => [t.d, (A[t.a] || {}).n || '', t.k, t.x, t.h || '']));
+  esc('Labores', ['Fecha programada', 'Cliente', 'Labor', 'Detalle', 'Hecha', 'Fotos'],
+    T.sort((x, y) => String(x.d).localeCompare(String(y.d))).map(t => [t.d, (A[t.a] || {}).n || '', t.k, t.x, t.h || '', (t.p || []).length]));
 }
 
 function carpeta() { const n = 'Zonas Agrícolas - fotos', it = DriveApp.getFoldersByName(n); return it.hasNext() ? it.next() : DriveApp.createFolder(n); }
