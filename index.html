@@ -166,6 +166,8 @@ a{color:inherit}
 #body .btn{font-weight:600}#body .btn.big{font-weight:700}
 .wch{width:100%;height:auto;margin-top:8px}.wlg{display:flex;gap:12px;font-size:12px;color:var(--mute);margin:4px 0}.wlg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}.wxh select{margin-left:auto;font-size:15px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:#fff}.zone.ag>span:nth-child(2){cursor:pointer}.cp{width:100%;font-size:13px;margin-top:6px}
 .btn.g{color:var(--ink)}#mode button[aria-pressed=true],.ftabs button[aria-pressed=true],.unb[aria-pressed=true],.stb[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}.fdet>summary,.msel>summary::after{color:var(--ink)}h3{color:var(--accd)}a{color:var(--blue)}.btn{color:#fff}.btn.g,.btn.g:visited{color:var(--ink)}
+.tug{display:inline-flex;gap:4px;margin-left:auto}.tug .unb{padding:4px 10px;min-height:0;font-size:14px}
+[hidden]{display:none!important}
 #top{padding-top:max(14px,env(safe-area-inset-top))!important}#dbar{bottom:max(16px,env(safe-area-inset-bottom))}
 </style>
 </head>
@@ -270,7 +272,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const hav=(a,b)=>{const R=6371,r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const rng=s=>{const o=new Set();if(!s)return o;for(const part of s.split(',')){let[a,b]=part.split('-').map(Number);if(!b)b=a;let m=a;for(let k=0;k<12;k++){o.add(m);if(m===b)break;m=m%12+1}}return o};
 const nf=v=>Math.round(v).toLocaleString('es-MX');const na=v=>v<10?v.toLocaleString('es-MX',{maximumFractionDigits:2}):nf(v);
-let miles=true,AU='ac',LU='ft';try{miles=localStorage.getItem('agtx-units')!=='km';AU=localStorage.getItem('agtx-au')||(miles?'ac':'ha');LU=localStorage.getItem('agtx-lu')||(miles?'ft':'m')}catch(e){}
+let miles=true,AU='ac',LU='ft',TU='C';try{TU=localStorage.getItem('agtx-tu')||'C';miles=localStorage.getItem('agtx-units')!=='km';AU=localStorage.getItem('agtx-au')||(miles?'ac':'ha');LU=localStorage.getItem('agtx-lu')||(miles?'ft':'m')}catch(e){}
 const setU=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const aNum=ac=>AU==='ha'?ac*0.404686:ac,aU=()=>AU==='ha'?'ha':'acres';
 const fmA=ac=>{const v=aNum(ac);return(v<10?v.toLocaleString('es-MX',{maximumFractionDigits:2}):Math.round(v).toLocaleString('es-MX'))+' '+aU()};
@@ -385,7 +387,35 @@ const BL={e:L.layerGroup().addTo(map),s:L.layerGroup().addTo(map),d:L.layerGroup
 for(const b of B){const m=L.circleMarker([b[3],b[4]],{radius:b[2]==='e'?5:b[2]==='d'?4:6,color:'#111',weight:1.5,fillColor:BT[b[2]].c,fillOpacity:1}).bindTooltip(esc(b[0]),{className:'tag',direction:'top'})
  .on('click',e=>{L.DomEvent.stopPropagation(e);popB(b)}).addTo(BL[b[2]]);bm.push([b,m])}
 function filtB(){for(const[b,m] of bm){const g=BL[b[2]];if(!STV[b[9]]){g.removeLayer(m);continue}if(!g.hasLayer(m))g.addLayer(m);const ok=hav(O.ll,[b[3],b[4]])<=maxD;m.setStyle({opacity:ok?1:.2,fillOpacity:ok?1:.2})}}
-map.attributionControl.setPrefix(false);L.control.scale({imperial:true,metric:true}).addTo(map);L.control.layers(esri?{'Satélite detallado (Esri)':esri,'Satélite Sentinel-2 (ligero)':sat}:null,Object.assign({},{'Zonas hortícolas':zones,'Tierras de cultivo (satélite)':crop,'Condados y municipios (límites)':ctyL,'Estados de México (límites)':stL,'Distritos agrícolas USDA':usda,'Ciudades':cities,'Anillos de distancia':rings,'Empacadores y embarcadores':BL.e,'Semillas e insumos':BL.s,'Cooperativas y tiendas agrícolas':BL.d,'Compradores y procesadores':BL.c}),{collapsed:true,position:'topright'}).addTo(map);
+const REF=(()=>{if(!ESRI_KEY)return null;
+ map.createPane('refPane');map.getPane('refPane').style.zIndex=450;map.getPane('refPane').style.pointerEvents='none';
+ const G={c:L.layerGroup(),r:L.layerGroup(),w:L.layerGroup()};let on={};try{on=JSON.parse(localStorage.getItem('agtx-ref')||'{"c":1,"r":1,"w":1}')}catch(e){on={c:1,r:1,w:1}}
+ let vl=null,ld=null,gl=null,ready=false;
+ const WAT=/water|river|stream|canal|marine|lake|hydro|drain|ditch|creek|reservoir|wetland|bay|ocean|sea\b|dam\b/i,ROAD=/road|track|path|trail|street|highway|motorway|trunk|transport|rail|ferry|bridge|tunnel|route|shield|exit|ramp|unpaved|dirt/i;
+ const cat=l=>{const k=(l.id||'')+' '+(l['source-layer']||'');return WAT.test(k)?'r':ROAD.test(k)?'w':'c'};
+ const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+ function libs(){if(!ld){const c=document.createElement('link');c.rel='stylesheet';c.href='lib/maplibre-gl.css';document.head.appendChild(c);ld=load('lib/esri-leaflet.js').then(()=>load('lib/esri-leaflet-vector.js'))}return ld}
+ function vis(){if(!gl||!ready)return;for(const l of gl.getStyle().layers){const v=on[(l.metadata&&l.metadata.agc)||cat(l)]?'visible':'none';try{gl.setLayoutProperty(l.id,'visibility',v)}catch(e){}}}
+ async function rivers(){try{const st=gl.getStyle(),sid=Object.keys(st.sources).find(k=>st.sources[k].type==='vector');if(!sid)return;
+   const j=await fetch('https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/styles/osm/standard?token='+ESRI_KEY).then(r=>r.json());
+   const sk=Object.keys(j.sources||{}).find(k=>j.sources[k].type==='vector');if(!sk)return;
+   const first=(gl.getStyle().layers.find(l=>l.type==='symbol')||{}).id;
+   for(const l of j.layers||[])if(l.type==='line'&&l.source===sk&&WAT.test((l.id||'')+' '+(l['source-layer']||''))&&!gl.getLayer('agw-'+l.id)){
+    const n={id:'agw-'+l.id,type:'line',source:sid,'source-layer':l['source-layer'],filter:l.filter,minzoom:l.minzoom,maxzoom:l.maxzoom,layout:l.layout||{},metadata:{agc:'r'},paint:{'line-color':'#5ec8ff','line-width':l.paint&&l.paint['line-width']!=null?l.paint['line-width']:1.2,'line-opacity':.9}};
+    if(!n.filter)delete n.filter;if(n.minzoom==null)delete n.minzoom;if(n.maxzoom==null)delete n.maxzoom;try{gl.addLayer(n,first)}catch(e){}}
+   vis()}catch(e){}}
+ async function sync(){const any=on.c||on.r||on.w;try{localStorage.setItem('agtx-ref',JSON.stringify(on))}catch(e){}
+  if(!any){if(vl&&map.hasLayer(vl))map.removeLayer(vl);return}
+  if(!vl){try{await libs()}catch(e){return}
+   vl=L.esri.Vector.vectorBasemapLayer('osm/hybrid-detail',{token:ESRI_KEY,version:2,language:'es',pane:'refPane'});
+   let n=0;const iv=setInterval(()=>{n++;const m=vl._maplibreGL&&vl._maplibreGL.getMaplibreMap();if(m&&m.isStyleLoaded()){clearInterval(iv);gl=m;ready=true;vis();rivers()}else if(n>200)clearInterval(iv)},300)}
+  if(!map.hasLayer(vl))vl.addTo(map);vis()}
+ for(const k in G){if(on[k])G[k].addTo(map)}
+ map.on('overlayadd overlayremove',e=>{for(const k in G)if(e.layer===G[k]){on[k]=e.type==='overlayadd'?1:0;sync()}});
+ if(on.c||on.r||on.w)setTimeout(sync,300);
+ return G})();
+
+map.attributionControl.setPrefix(false);L.control.scale({imperial:true,metric:true}).addTo(map);L.control.layers(esri?{'Satélite detallado (Esri)':esri,'Satélite Sentinel-2 (ligero)':sat}:null,Object.assign(REF?{'Nombres de ciudades y lugares':REF.c,'Ríos y agua':REF.r,'Carreteras, caminos y brechas':REF.w}:{},{'Zonas hortícolas':zones,'Tierras de cultivo (satélite)':crop,'Condados y municipios (límites)':ctyL,'Estados de México (límites)':stL,'Distritos agrícolas USDA':usda,'Ciudades':cities,'Anillos de distancia':rings,'Empacadores y embarcadores':BL.e,'Semillas e insumos':BL.s,'Cooperativas y tiendas agrícolas':BL.d,'Compradores y procesadores':BL.c}),{collapsed:true,position:'topright'}).addTo(map);
 
 const lz=()=>map.getContainer().classList.toggle('lowz',map.getZoom()<(innerWidth<600?6.5:5.5));map.on('zoomend',lz);lz();
 // popups
@@ -418,6 +448,7 @@ function filters(){const o=(v,t,sl)=>`<option value="${v}"${sl?' selected':''}>$
  <div class="ctl"><label>Distancia</label><div><button class="unb" data-u="mi" aria-pressed="${miles}">Millas</button><button class="unb" data-u="km" aria-pressed="${!miles}">Kilómetros</button></div></div>
  <div class="ctl"><label>Superficie</label><div><button class="unb" data-au="ac" aria-pressed="${AU==='ac'}">Acres</button><button class="unb" data-au="ha" aria-pressed="${AU==='ha'}">Hectáreas</button></div></div>
  <div class="ctl"><label>Medidas</label><div><button class="unb" data-lu="ft" aria-pressed="${LU==='ft'}">Pies y pulgadas</button><button class="unb" data-lu="m" aria-pressed="${LU==='m'}">Metros</button></div></div>
+ <div class="ctl"><label>Temperatura</label><div><button class="unb" data-tu="C" aria-pressed="${TU==='C'}">°C</button><button class="unb" data-tu="F" aria-pressed="${TU==='F'}">°F</button></div></div>
  <div class="ctl w"><label>Estados</label><div class="sts">${Object.entries(STN).map(([k,n])=>`<button class="stb" data-st="${k}" aria-pressed="${STV[k]}">${n}</button>`).join('')}</div></div>
  <div class="ctl w"><label for="vista">Vista</label><select id="vista">${o('reg','Regiones',tab==='reg')}${o('sat','Tierras de cultivo vistas por satélite',tab==='sat')}</select></div>
  <div class="ctl"><label for="metric">Colorear</label><select id="metric" title="Colorear condados por un dato que no es cultivo"><option value="">Condados sin color</option>${fc&&metric===fc?`<option value="${esc(fc)}" selected>Según el cultivo elegido</option>`:''}${MET.filter(g=>!/^(Hortalizas|Cultivos)/.test(g[0])).map(g=>`<optgroup label="${esc(g[0])}">${g[1].map(m=>`<option value="${esc(m[0])}"${m[0]===metric?' selected':''}>${esc(m[1])}</option>`).join('')}</optgroup>`).join('')}</select></div>
@@ -432,7 +463,7 @@ function bindF(){const o=document.getElementById('orig');if(!o)return;
  ms.querySelectorAll('input').forEach(c=>c.onchange=()=>{FCS=c.checked?FCS.concat(c.value):FCS.filter(x=>x!==c.value);setC()});
  const cc=document.getElementById('cclr');if(cc)cc.onclick=e=>{e.preventDefault();FCS=[];setC()};
  document.getElementById('metric').onchange=e=>{metric=e.target.value;if(metric!==fc){fc='';FCS=[]}restyle();if(metric){colorC();ctyFill.addTo(map)}else ctyFill.remove();render()};
- for(const b of document.querySelectorAll('.unb'))b.onclick=()=>{if(b.dataset.au){AU=b.dataset.au;setU('agtx-au',AU);render();return}if(b.dataset.lu){LU=b.dataset.lu;setU('agtx-lu',LU);render();return}const m=b.dataset.u==='mi';if(m===miles)return;miles=m;try{localStorage.setItem('agtx-units',m?'mi':'km')}catch(e){}drawO();render()};
+ for(const b of document.querySelectorAll('.unb'))b.onclick=()=>{if(b.dataset.tu)return;if(b.dataset.au){AU=b.dataset.au;setU('agtx-au',AU);render();return}if(b.dataset.lu){LU=b.dataset.lu;setU('agtx-lu',LU);render();return}const m=b.dataset.u==='mi';if(m===miles)return;miles=m;try{localStorage.setItem('agtx-units',m?'mi':'km')}catch(e){}drawO();render()};
  document.getElementById('ph').onchange=e=>{ph=e.target.value;restyle();render()};
  document.getElementById('mes').onchange=e=>{month=+e.target.value||null;restyle();render()};
  document.getElementById('vista').onchange=e=>setTab(e.target.value);
@@ -1043,9 +1074,10 @@ drawLayers();
 return{render:renderF,get drawing(){return!!drawing},addPt,drawLayers,open,all:()=>Object.values(S.a),count:()=>Object.keys(S.a).length,startDraw};
 })();
 
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tu]');if(!b)return;e.stopPropagation();TU=b.dataset.tu;try{localStorage.setItem('agtx-tu',TU)}catch(_){}for(const x of document.querySelectorAll('[data-tu]'))x.setAttribute('aria-pressed',x.dataset.tu===TU);for(const el of document.querySelectorAll('.wx[data-ll][data-done]'))el.removeAttribute('data-done');render();WX.fill()},true);
 // ---------- clima y heladas (NWS en EE. UU.; MET Norway en México) ----------
 const WX=(()=>{const C={};
- const t=c=>miles?Math.round(c*9/5+32)+'°F':Math.round(c)+'°C';
+ const t=c=>TU==='F'?Math.round(c*9/5+32)+'°F':Math.round(c)+'°C';
  const key=ll=>ll[0].toFixed(2)+','+ll[1].toFixed(2);
  const dkey=d=>{d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
  async function nws(ll){const p=await fetch('https://api.weather.gov/points/'+ll[0].toFixed(4)+','+ll[1].toFixed(4),{headers:{Accept:'application/geo+json'}});if(!p.ok)return null;const pj=await p.json();
@@ -1079,26 +1111,38 @@ const WXP=(()=>{const tU=c=>WX.t(c),wU=k=>miles?Math.round(k/1.609)+' mph':Math.
     return{t:o.temperature.value,h:o.relativeHumidity.value,w:o.windSpeed.value,wd:o.windDirection.value,s:TXT[o.textDescription]||o.textDescription||'',at:o.timestamp,src:'Estación '+sid+' · '+sn}}}catch(e){}
   try{const r=await fetch('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat='+ll[0].toFixed(3)+'&lon='+ll[1].toFixed(3));const j=await r.json();const q=j.properties.timeseries[0],d=q.data.instant.details,sy=(q.data.next_1_hours||{}).summary?.symbol_code||'';
    return{t:d.air_temperature,h:d.relative_humidity,w:d.wind_speed*3.6,wd:d.wind_from_direction,s:CD[sy.replace(/_(day|night|polartwilight)$/,'')]||'',at:q.time,src:'MET Norway (modelo, se actualiza cada hora)'}}catch(e){return null}}
- async function hist(ll,days){const e=new Date(Date.now()-864e5),s=new Date(e.getTime()-days*864e5),f=d=>d.toISOString().slice(0,10).replace(/-/g,'');
-  const r=await fetch('https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M_MAX,T2M_MIN,PRECTOTCORR&community=AG&longitude='+ll[1].toFixed(4)+'&latitude='+ll[0].toFixed(4)+'&start='+f(s)+'&end='+f(e)+'&format=JSON');if(!r.ok)return null;const j=await r.json(),P=j.properties.parameter;
-  return Object.keys(P.T2M_MAX).map(k=>({d:k.slice(0,4)+'-'+k.slice(4,6)+'-'+k.slice(6),hi:P.T2M_MAX[k],lo:P.T2M_MIN[k],p:P.PRECTOTCORR[k]})).filter(x=>x.hi>-900&&x.lo>-900)}
+ const ymd=d=>d.toISOString().slice(0,10),f8=s=>s.replace(/-/g,''),PW=(t,ll,s,e,par)=>'https://power.larc.nasa.gov/api/temporal/'+t+'/point?parameters='+par+'&community=AG&longitude='+ll[1].toFixed(4)+'&latitude='+ll[0].toFixed(4)+'&start='+f8(s)+'&end='+f8(e)+'&format=JSON'+(t==='hourly'?'&time-standard=LST':'');
+ async function hist(ll,s,e){const r=await fetch(PW('daily',ll,s,e,'T2M_MAX,T2M_MIN,PRECTOTCORR,RH2M,WS2M,ALLSKY_SFC_SW_DWN,PS'));if(!r.ok)return null;const j=await r.json(),P=j.properties.parameter,z=(j.geometry&&j.geometry.coordinates&&j.geometry.coordinates[2])||0;
+  return Object.keys(P.T2M_MAX).map(k=>{const d=k.slice(0,4)+'-'+k.slice(4,6)+'-'+k.slice(6),x={d,hi:P.T2M_MAX[k],lo:P.T2M_MIN[k],p:P.PRECTOTCORR[k]};x.et=et0(ll[0],d,x.hi,x.lo,P.RH2M[k],P.WS2M[k],P.ALLSKY_SFC_SW_DWN[k],P.PS[k],z);return x}).filter(x=>x.hi>-900&&x.lo>-900)}
+ // ET0 FAO-56 Penman-Monteith (mm/día) con datos diarios de NASA POWER
+ function et0(lat,d,tx,tn,rh,u2,rs,ps,z){if([rh,u2,rs].some(v=>v==null||v<-900))return null;if(ps==null||ps<-900)ps=101.3*Math.pow((293-0.0065*z)/293,5.26);
+  const T=(tx+tn)/2,es0=t=>0.6108*Math.exp(17.27*t/(t+237.3)),es=(es0(tx)+es0(tn))/2,ea=es*rh/100,D=4098*es0(T)/Math.pow(T+237.3,2),g=0.000665*ps;
+  const dt=new Date(d+'T12:00'),J=Math.round((dt-new Date(dt.getFullYear(),0,0))/864e5),phi=lat*Math.PI/180,dr=1+0.033*Math.cos(2*Math.PI*J/365),dl=0.409*Math.sin(2*Math.PI*J/365-1.39),ws=Math.acos(Math.max(-1,Math.min(1,-Math.tan(phi)*Math.tan(dl))));
+  const Ra=24*60/Math.PI*0.082*dr*(ws*Math.sin(phi)*Math.sin(dl)+Math.cos(phi)*Math.cos(dl)*Math.sin(ws)),Rso=(0.75+2e-5*z)*Ra,Rns=0.77*rs,sb=4.903e-9,Rnl=sb*(Math.pow(tx+273.16,4)+Math.pow(tn+273.16,4))/2*(0.34-0.14*Math.sqrt(Math.max(ea,0)))*(1.35*Math.min(rs/(Rso||1),1)-0.35),Rn=Rns-Rnl;
+  const v=(0.408*D*Rn+g*900/(T+273)*u2*(es-ea))/(D+g*(1+0.34*u2));return isFinite(v)?Math.max(0,v):null}
+ async function hourly(ll,s,e){try{const r=await fetch(PW('hourly',ll,s,e,'T2M'));if(!r.ok)return null;const j=await r.json();return Object.values(j.properties.parameter.T2M).filter(v=>v>-900)}catch(x){return null}}
+ function range(v){const e=new Date(Date.now()-864e5),t=new Date();if(v==='ytd')return[t.getFullYear()+'-01-01',ymd(e)];if(v==='frio'){const y=t.getMonth()>=10?t.getFullYear():t.getFullYear()-1;return[y+'-11-01',ymd(e)]}
+  if(v==='dia'){const d=document.getElementById('wxd1')?.value;return d?[d,d]:null}if(v==='rango'){let a=document.getElementById('wxd1')?.value,b=document.getElementById('wxd2')?.value;if(!a||!b)return null;if(a>b)[a,b]=[b,a];return[a,b]}
+  return[ymd(new Date(e.getTime()-(+v)*864e5)),ymd(e)]}
  const dir=g=>g==null?'':['N','NE','E','SE','S','SO','O','NO'][Math.round(g/45)%8];
- function chart(H){if(!H||!H.length)return'';const W=320,Hh=120,lo=Math.min(...H.map(x=>x.lo)),hi=Math.max(...H.map(x=>x.hi)),pm=Math.max(5,...H.map(x=>x.p||0)),n=H.length,X=i=>8+i*(W-16)/(n-1||1),Y=v=>10+(hi-v)/(hi-lo||1)*(Hh-40);
+ function chart(H){if(!H||H.length<2)return'';const W=320,Hh=120,lo=Math.min(...H.map(x=>x.lo)),hi=Math.max(...H.map(x=>x.hi)),pm=Math.max(5,...H.map(x=>x.p||0)),n=H.length,X=i=>8+i*(W-16)/(n-1||1),Y=v=>10+(hi-v)/(hi-lo||1)*(Hh-40);
   const line=k=>H.map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(x[k]).toFixed(1)).join(' ');const z0=lo<0&&hi>0?`<line x1="8" x2="${W-8}" y1="${Y(0)}" y2="${Y(0)}" stroke="#1f6feb" stroke-dasharray="3 3"/>`:'';
   return`<svg viewBox="0 0 ${W} ${Hh}" class="wch" role="img" aria-label="Temperatura máxima y mínima y lluvia diaria">${H.map((x,i)=>x.p>0.2?`<rect x="${X(i)-2}" y="${Hh-4-(x.p/pm)*26}" width="4" height="${(x.p/pm)*26}" fill="#4fa3e0"/>`:'').join('')}${z0}<path d="${line('hi')}" fill="none" stroke="#d0142a" stroke-width="2"/><path d="${line('lo')}" fill="none" stroke="#1f6feb" stroke-width="2"/></svg><div class="wlg"><span><i style="background:#d0142a"></i>Máxima</span><span><i style="background:#1f6feb"></i>Mínima</span><span><i style="background:#4fa3e0"></i>Lluvia</span></div>`}
  let cur=null;
  function html(p){return`<button class="back" id="wxback">← Volver</button><h2 style="font-size:30px">Clima</h2><p class="sub">${esc(p.title||'Punto en el mapa')} · ${ll6(p.ll)}</p>
   <div class="wx" id="wxnow"><p class="pm">Consultando clima actual…</p></div><div class="wx" data-ll="${p.ll[0]},${p.ll[1]}"></div>
-  <div class="wx" id="wxh"><div class="wxh"><b>Historial</b><select id="wxd"><option value="30">Últimos 30 días</option><option value="90">Últimos 90 días</option><option value="365">Último año</option></select></div><div id="wxhb"><p class="pm">Cargando historial…</p></div></div>
+  <div class="wx" id="wxh"><div class="wxh"><b>Historial</b><select id="wxd"><option value="30">Últimos 30 días</option><option value="90">Últimos 90 días</option><option value="365">Último año</option><option value="ytd">Este año (desde 1 ene)</option><option value="frio">Temporada de frío (desde 1 nov)</option><option value="dia">Fecha específica</option><option value="rango">Rango de fechas</option></select></div><div class="ff two" id="wxdr" hidden><label>Desde<input type="date" id="wxd1"></label><label id="wxd2l">Hasta<input type="date" id="wxd2"></label></div><div id="wxhb"><p class="pm">Cargando historial…</p></div></div>
   <div class="pb"><a class="btn g" href="${gdir(ll6(p.ll))}" target="_blank" rel="noopener">Cómo llegar</a></div>`}
  async function fillNow(p){const el=document.getElementById('wxnow');if(!el)return;const c=await current(p.ll);if(!el.isConnected)return;
-  el.innerHTML=c&&c.t!=null?`<div class="wxh"><b>Ahora</b><small class="pm">${c.at?new Date(c.at).toLocaleString('es-MX',{hour:'numeric',minute:'2-digit',day:'numeric',month:'short'}):''}</small></div><div class="kpis"><div class="kpi"><b>${tU(c.t)}</b><span>${esc(c.s||'Temperatura')}</span></div><div class="kpi"><b>${c.h!=null?Math.round(c.h)+'%':'—'}</b><span>humedad · viento ${c.w!=null?wU(c.w)+' '+dir(c.wd):'—'}</span></div></div><small class="pm">${esc(c.src)}</small>`:'<p class="pm">No se pudo consultar el clima actual.</p>'}
- async function fillHist(p,days){const el=document.getElementById('wxhb');if(!el)return;el.innerHTML='<p class="pm">Cargando historial…</p>';let H=null;try{H=await hist(p.ll,days)}catch(e){}if(!el.isConnected)return;
+  el.innerHTML=c&&c.t!=null?`<div class="wxh"><b>Ahora</b><span class="tug"><button class="unb" data-tu="C" aria-pressed="${TU==='C'}">°C</button><button class="unb" data-tu="F" aria-pressed="${TU==='F'}">°F</button></span></div><small class="pm">${c.at?'Última lectura: '+new Date(c.at).toLocaleString('es-MX',{hour:'numeric',minute:'2-digit',day:'numeric',month:'short'}):''}</small><div class="kpis"><div class="kpi"><b>${tU(c.t)}</b><span>${esc(c.s||'Temperatura')}</span></div><div class="kpi"><b>${c.h!=null?Math.round(c.h)+'%':'—'}</b><span>humedad · viento ${c.w!=null?wU(c.w)+' '+dir(c.wd):'—'}</span></div></div><small class="pm">${esc(c.src)}</small>`:'<p class="pm">No se pudo consultar el clima actual.</p>'}
+ async function fillHist(p,v){const el=document.getElementById('wxhb');if(!el)return;el.innerHTML='<p class="pm">Cargando historial…</p>';const R=range(v);if(!R){el.innerHTML='<p class="pm">Elige la fecha'+(v==='rango'?' de inicio y de fin':'')+'.</p>';return}let H=null,HR=null;try{[H,HR]=await Promise.all([hist(p.ll,R[0],R[1]),hourly(p.ll,R[0],R[1])])}catch(e){}if(!el.isConnected)return;
   if(!H||!H.length){el.innerHTML='<p class="pm">No se pudo cargar el historial.</p>';return}
-  const rain=H.reduce((s,x)=>s+(x.p||0),0),fr=H.filter(x=>x.lo<=0).length,mx=H.reduce((a,x)=>x.hi>a.hi?x:a),mn=H.reduce((a,x)=>x.lo<a.lo?x:a);
-  el.innerHTML=`<div class="kpis k4"><div class="kpi"><b>${rU(rain)}</b><span>lluvia acumulada</span></div><div class="kpi"><b>${fr}</b><span>días con helada (≤ ${tU(0)})</span></div><div class="kpi"><b>${tU(mx.hi)}</b><span>máxima · ${fdtS(mx.d)}</span></div><div class="kpi"><b>${tU(mn.lo)}</b><span>mínima · ${fdtS(mn.d)}</span></div></div>${chart(H)}<small class="pm">NASA POWER (datos diarios, con 2 a 4 días de retraso)</small>`}
+  const rain=H.reduce((s,x)=>s+(x.p||0),0),fr=H.filter(x=>x.lo<=0).length,mx=H.reduce((a,x)=>x.hi>a.hi?x:a),mn=H.reduce((a,x)=>x.lo<a.lo?x:a),gdd=H.reduce((s,x)=>s+Math.max(0,(Math.min(x.hi,30)+Math.max(Math.min(x.lo,30),10))/2-10),0),ch=HR?HR.filter(t=>t<=7.2).length:null,cu=HR?HR.filter(t=>t>=0&&t<=7.2).length:null,hot=HR?HR.filter(t=>t>=35).length:null,dg=v=>Math.round(TU==='F'?v*9/5:v).toLocaleString('es-MX');
+  const EV=H.filter(x=>x.et!=null),etT=EV.reduce((s,x)=>s+x.et,0),bal=rain-etT,n=H.length;
+  el.innerHTML=`<p class="pm" style="margin:0 0 8px">${n===1?fdtS(H[0].d)+' '+H[0].d.slice(0,4):fdtS(H[0].d)+' '+H[0].d.slice(0,4)+' – '+fdtS(H[n-1].d)+' '+H[n-1].d.slice(0,4)+' · '+n+' días'}</p><div class="kpis k4"><div class="kpi"><b>${rU(rain)}</b><span>lluvia acumulada</span></div><div class="kpi"><b>${EV.length?rU(etT):'—'}</b><span>evapotranspiración ET₀${EV.length?' · '+rU(etT/EV.length)+'/día':''}</span></div><div class="kpi"><b>${EV.length?(bal<0?'−':'+')+rU(Math.abs(bal)):'—'}</b><span>balance lluvia − ET₀</span></div><div class="kpi"><b>${ch!=null?ch.toLocaleString('es-MX'):'—'}</b><span>horas frío (≤ ${TU==='F'?'45 °F':'7.2 °C'})${cu!=null&&cu!==ch?' · '+cu.toLocaleString('es-MX')+' entre 0 y 7.2 °C':''}</span></div><div class="kpi"><b>${dg(gdd)}</b><span>unidades calor (${TU==='F'?'°F':'°C'}·día, base ${TU==='F'?'50 °F':'10 °C'})</span></div><div class="kpi"><b>${hot!=null?hot.toLocaleString('es-MX'):'—'}</b><span>horas con calor extremo (≥ ${tU(35)})</span></div><div class="kpi"><b>${fr}</b><span>días con helada (≤ ${tU(0)})</span></div><div class="kpi"><b>${tU(mx.hi)}</b><span>máxima · ${fdtS(mx.d)}</span></div><div class="kpi"><b>${tU(mn.lo)}</b><span>mínima · ${fdtS(mn.d)}</span></div></div>${chart(H)}<small class="pm">NASA POWER (datos diarios, con 2 a 4 días de retraso). ET₀ calculada con FAO-56 Penman-Monteith. Unidades calor: método 10–30 °C. Horas frío con temperatura horaria.</small>`}
  const fdtS=d=>new Date(d+'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'short'});
- function bind(p){cur=p;document.getElementById('wxback').onclick=()=>{wxP=null;render()};const s=document.getElementById('wxd');s.onchange=()=>fillHist(p,+s.value);fillNow(p);fillHist(p,30);WX.fill()}
+ function bind(p){cur=p;document.getElementById('wxback').onclick=()=>{wxP=null;render()};const s=document.getElementById('wxd'),dr=document.getElementById('wxdr'),d1=document.getElementById('wxd1'),d2=document.getElementById('wxd2'),mx=new Date(Date.now()-864e5).toISOString().slice(0,10);d1.max=d2.max=mx;d1.min=d2.min='1981-01-01';
+  const sh=()=>{const v=s.value;p.hv=v;dr.hidden=!(v==='dia'||v==='rango');document.getElementById('wxd2l').hidden=v!=='rango'};s.value=p.hv||'30';d1.value=p.d1||'';d2.value=p.d2||'';sh();s.onchange=()=>{sh();fillHist(p,s.value)};d1.onchange=d2.onchange=()=>{p.d1=d1.value;p.d2=d2.value;fillHist(p,s.value)};fillNow(p);fillHist(p,s.value);WX.fill()}
  return{html,bind}})();
 let wxP=null;
 function showWx(ll,title){if(mode!=='x')setMode('x',true);wxP={ll,title};map.closePopup();render();sheetUp('half');body.scrollTop=0}
