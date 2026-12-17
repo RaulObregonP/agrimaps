@@ -169,7 +169,7 @@ a{color:inherit}
 .tug{display:inline-flex;gap:4px;margin-left:auto}.tug .unb{padding:6px 14px;min-height:0;font-size:16px}
 [hidden]{display:none!important}
 .cht{font-weight:700;font-size:15px;margin:14px 0 0}.wch .ax{font-size:10px;fill:#6b6b63}.glo{margin-top:10px;font-size:15px}.glo summary{font-weight:700;cursor:pointer;color:var(--blue)}.glo li{margin:6px 0}
-.s2h{display:flex;align-items:center;gap:8px;cursor:pointer}.s2x{margin-left:auto;border:0;background:#eee;border-radius:8px;font-size:16px;width:32px;height:28px}.s2box.min>*:not(.s2h){display:none!important}.s2box.min{padding:6px 10px}.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);background:#1b1b18;color:#fff;padding:10px 14px;border-radius:12px;font-size:15px;z-index:3000;max-width:86vw;box-shadow:0 4px 14px #0004}.s2box{background:#fff;border-radius:12px;padding:8px 10px;box-shadow:0 2px 10px #0003;max-width:240px;font-size:14px;display:grid;gap:4px}.s2box select{font-size:15px;padding:4px;border-radius:8px;border:1px solid #ccc;max-width:100%;min-width:0}.s2r{display:grid;grid-template-columns:auto 1fr;gap:6px}.s2box small{color:#666}.s2g{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,#a50026,#f46d43,#fee08b,#a6d96a,#1a9850,#006837)}.s2g.w{background:linear-gradient(90deg,#b2182b,#ef8a62,#fddbc7,#d1e5f0,#67a9cf,#2166ac)}.s2g.m{background:linear-gradient(90deg,#8c510a,#d8b365,#f6e8c3,#c7eae5,#5ab4ac,#01665e)}#top{padding-top:max(14px,env(safe-area-inset-top))!important}#dbar{bottom:max(16px,env(safe-area-inset-bottom))}
+.s2h{display:flex;align-items:center;gap:8px;cursor:pointer}.s2x{margin-left:auto;border:0;background:#eee;border-radius:8px;font-size:16px;width:32px;height:28px}.s2box.min>*:not(.s2h){display:none!important}.s2box.min{padding:6px 10px}.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);background:#1b1b18;color:#fff;padding:10px 14px;border-radius:12px;font-size:15px;z-index:3000;max-width:86vw;box-shadow:0 4px 14px #0004}.s2box{background:#fff;border-radius:12px;padding:8px 10px;box-shadow:0 2px 10px #0003;max-width:240px;font-size:14px;display:grid;gap:4px}.s2box select{font-size:15px;padding:4px;border-radius:8px;border:1px solid #ccc;max-width:100%;min-width:0}.s2r{display:grid;grid-template-columns:auto 1fr;gap:6px}.s2box small{color:#666}.s2g{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,#a50026,#f46d43,#fee08b,#a6d96a,#1a9850,#006837)}.s2g.w{background:linear-gradient(90deg,#f7fbff,#c6dbef,#6baed6,#2171b5,#08306b)}.s2g.m{background:linear-gradient(90deg,#8c510a,#d8b365,#f6e8c3,#c7eae5,#5ab4ac,#01665e)}#top{padding-top:max(14px,env(safe-area-inset-top))!important}#dbar{bottom:max(16px,env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -433,7 +433,7 @@ const S2=(()=>{const SV='https://sentinel.arcgis.com/arcgis/rest/services/Sentin
   ndre:{pc:ex('(B08-B05)/(B08+B05)')+'&rescale=0%2C0.6&colormap_name=rdylgn&nodata=0',lg:['','Poco nitrógeno/clorofila · Mucho']},
   savi:{pc:ex('1.5*(B08-B04)/(B08+B04+5000)')+'&rescale=-0.1%2C0.8&colormap_name=rdylgn&nodata=0',lg:['','Suelo desnudo · Cubierta verde']},
   ndmi:{rf:'NDMI Colorized',pc:ex('(B08-B11)/(B08+B11)')+'&rescale=-0.4%2C0.6&colormap_name=brbg&nodata=0',lg:['m','Seco · Húmedo']},
-  ndwi:{pc:ex('(B03-B08)/(B03+B08)')+'&rescale=-0.6%2C0.4&colormap_name=rdbu&nodata=0',lg:['w','Tierra seca · Agua']}};
+  ndwi:{pc:ex('(B03-B08)/(B03+B08)')+'&rescale=-0.05%2C0.4&colormap_name=blues&nodata=0',lg:['w','Sin agua · Agua']}};
  const rule=d=>d?{mosaicMethod:'esriMosaicAttribute',sortField:'acquisitiondate',sortValue:d.replace(/-/g,'/'),ascending:true,where:"acquisitiondate >= timestamp '"+d+" 00:00:00' AND acquisitiondate <= timestamp '"+d+" 23:59:59'"}
   :{mosaicMethod:'esriMosaicAttribute',sortField:'acquisitiondate',sortValue:'2099/12/31',ascending:true,where:"cloudcover <= 0.1 AND acquisitiondate >= timestamp '"+new Date(Date.now()-120*864e5).toISOString().slice(0,10)+" 00:00:00'"};
  const T=L.TileLayer.extend({getTileUrl(c){const k=K[this.options.k],D=day?DD[day]:null;
@@ -443,7 +443,7 @@ const S2=(()=>{const SV='https://sentinel.arcgis.com/arcgis/rest/services/Sentin
   return SV+'/exportImage?bbox='+[a.x,b.y,b.x,a.y].map(v=>v.toFixed(1)).join(',')+'&bboxSR=3857&imageSR=3857&size='+ts.x+','+ts.y+'&format=jpgpng&f=image&renderingRule='+encodeURIComponent(JSON.stringify({rasterFunction:k.rf}))+'&mosaicRule='+encodeURIComponent(JSON.stringify(rule(day)))}});
  map.createPane('s2Pane');map.getPane('s2Pane').style.zIndex=250;
  const opt={minZoom:9,maxZoom:22,maxNativeZoom:16,pane:'s2Pane',attribution:'Sentinel-2: Copernicus/ESA vía Esri y Microsoft Planetary Computer'};
- const LY={};for(const k in K)LY[k]=new T('',Object.assign({k,opacity:k==='rgb'||k==='agri'?1:.85},opt));const all=Object.values(LY);
+ const LY={};for(const k in K)LY[k]=new T('',Object.assign({k,opacity:k==='rgb'||k==='agri'?1:k==='ndwi'?.7:.85},opt));const all=Object.values(LY);
  const Y0=2022,YN=new Date().getFullYear();let yr=YN;
  const box=L.control({position:'topright'});box.onAdd=()=>{const d=L.DomUtil.create('div','s2box');L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);BXM(d);
   let yo='';for(let y=YN;y>=Y0;y--)yo+=`<option value="${y}">${y}</option>`;
