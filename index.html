@@ -262,7 +262,7 @@ const SL=L.GridLayer.extend({createTile(c,done){const cv=document.createElement(
  if(!e){setTimeout(()=>done(null,cv));return cv}
  const k=512>>d,sx=e[1]*512+(c.x&((1<<d)-1))*k,sy=e[2]*512+(c.y&((1<<d)-1))*k;
  pack(o.dir+'p'+e[0]+'.jpg').then(im=>{const g=cv.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,sx,sy,k,k,0,0,512,512);done(null,cv)}).catch(()=>done(null,cv));return cv}});
-const esri=ESRI_KEY?L.tileLayer('https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token='+ESRI_KEY,{maxZoom:20,maxNativeZoom:19,attribution:'Imagen: Esri, Maxar, Earthstar Geographics'}).addTo(map):null;const naip=null;
+const esri=ESRI_KEY?L.tileLayer('https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token='+ESRI_KEY,{maxZoom:20,maxNativeZoom:19,attribution:'Imagen: Esri, Maxar, Earthstar Geographics'}).addTo(map):null;const naip=null;if(esri){const bk=localStorage.getItem('agtx-base');if(bk==='s2'){map.removeLayer(esri)}else{map.removeLayer(sat)}map.on('baselayerchange',e=>localStorage.setItem('agtx-base',e.layer===sat?'s2':'esri'))}
 sat.on('load',()=>document.getElementById('load')?.remove());setTimeout(()=>document.getElementById('load')?.remove(),6000);
 map.createPane('crop').style.zIndex=360;map.createPane('cty').style.zIndex=350;
 const crop=L.tileLayer('crop/{z}/{x}/{y}.png',{pane:'crop',tileSize:512,zoomOffset:-1,minZoom:5,maxZoom:19,maxNativeZoom:9,errorTileUrl:blank,bounds:[[21.7,-109.3],[36.8,-93.2]]});
@@ -328,7 +328,7 @@ const BL={e:L.layerGroup().addTo(map),s:L.layerGroup().addTo(map),d:L.layerGroup
 for(const b of B){const m=L.circleMarker([b[3],b[4]],{radius:b[2]==='e'?5:b[2]==='d'?4:6,color:'#111',weight:1.5,fillColor:BT[b[2]].c,fillOpacity:1}).bindTooltip(esc(b[0]),{className:'tag',direction:'top'})
  .on('click',e=>{L.DomEvent.stopPropagation(e);popB(b)}).addTo(BL[b[2]]);bm.push([b,m])}
 function filtB(){for(const[b,m] of bm){const g=BL[b[2]];if(!STV[b[9]]){g.removeLayer(m);continue}if(!g.hasLayer(m))g.addLayer(m);const ok=hav(O.ll,[b[3],b[4]])<=maxD;m.setStyle({opacity:ok?1:.2,fillOpacity:ok?1:.2})}}
-L.control.layers(null,Object.assign(esri?{'Satélite detallado (Esri)':esri}:{},{'Zonas hortícolas':zones,'Tierras de cultivo (satélite)':crop,'Condados y municipios (límites)':ctyL,'Estados de México (límites)':stL,'Distritos agrícolas USDA':usda,'Ciudades':cities,'Anillos de distancia':rings,'Empacadores y embarcadores':BL.e,'Semillas e insumos':BL.s,'Cooperativas y tiendas agrícolas':BL.d,'Compradores y procesadores':BL.c}),{collapsed:true,position:'topright'}).addTo(map);
+L.control.layers(esri?{'Satélite detallado (Esri)':esri,'Satélite Sentinel-2 (ligero)':sat}:null,Object.assign({},{'Zonas hortícolas':zones,'Tierras de cultivo (satélite)':crop,'Condados y municipios (límites)':ctyL,'Estados de México (límites)':stL,'Distritos agrícolas USDA':usda,'Ciudades':cities,'Anillos de distancia':rings,'Empacadores y embarcadores':BL.e,'Semillas e insumos':BL.s,'Cooperativas y tiendas agrícolas':BL.d,'Compradores y procesadores':BL.c}),{collapsed:true,position:'topright'}).addTo(map);
 L.control.scale({imperial:true,metric:true}).addTo(map);
 const lz=()=>map.getContainer().classList.toggle('lowz',map.getZoom()<(innerWidth<600?6.5:5.5));map.on('zoomend',lz);lz();
 // popups
